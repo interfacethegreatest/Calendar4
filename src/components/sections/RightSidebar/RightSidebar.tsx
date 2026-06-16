@@ -29,6 +29,8 @@ const RightSidebar: React.FC<RightSidebarProps> = ({ onClose }) => {
   const [addTextFocused, setAddTextFocused] = useState(false);
   const [addTextFlash, setAddTextFlash] = useState(false);
 
+  const [allDay, setAllDay] = useState(false);
+
   const addTextFlashTimeoutRef = useRef<ReturnType<
     typeof window.setTimeout
   > | null>(null);
@@ -143,7 +145,7 @@ const RightSidebar: React.FC<RightSidebarProps> = ({ onClose }) => {
           <input
             type="text"
             value={addTextValue}
-            placeholder="Add text"
+            placeholder="Add title"
             className={`${styles.rightSidebarAddTextBox} ${
               addTextFlash ? styles.rightSidebarAddTextBoxFlash : ""
             }`}
@@ -160,6 +162,63 @@ const RightSidebar: React.FC<RightSidebarProps> = ({ onClose }) => {
                 : ""
             }`}
           />
+        </div>
+      </div>
+
+      <div className={styles.rightSidebarWidgetOne}>
+        <div className={styles.widgetScheduleGrid}>
+          <button type="button" className={styles.widgetDateButton}>
+            05-23-2026
+          </button>
+
+          <button type="button" className={styles.widgetTimeButton}>
+            6:30 AM
+          </button>
+
+          <button
+            type="button"
+            className={`${styles.widgetAllDayToggle} ${
+              allDay ? styles.widgetAllDayToggleActive : ""
+            }`}
+            aria-label="All day toggle"
+            aria-pressed={allDay}
+            onClick={() => {
+              setAllDay((currentValue) => !currentValue);
+            }}
+          >
+            <span />
+          </button>
+
+          <div className={styles.widgetAllDayText}>All day?</div>
+
+          <button type="button" className={styles.widgetDateButton}>
+            05-23-2026
+          </button>
+
+          <button type="button" className={styles.widgetTimeButton}>
+            12:00 PM
+          </button>
+
+          <button
+            type="button"
+            className={`${styles.widgetFooterButton} ${styles.widgetFooterRepeat}`}
+          >
+            Does not repeat
+          </button>
+
+          <button
+            type="button"
+            className={`${styles.widgetFooterButton} ${styles.widgetFooterZone}`}
+          >
+            Time zone
+          </button>
+
+          <button
+            type="button"
+            className={`${styles.widgetFooterButton} ${styles.widgetFooterBuffer}`}
+          >
+            Add a buffer
+          </button>
         </div>
       </div>
     </aside>

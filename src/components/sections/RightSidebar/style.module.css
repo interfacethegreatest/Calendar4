@@ -218,7 +218,6 @@
 
   padding: 0 6px;
 
-
   box-sizing: border-box;
 
   transition:
@@ -330,14 +329,51 @@
   box-sizing: border-box;
 
   transition:
+    opacity 170ms ease,
+    visibility 170ms ease,
     border-color 160ms ease,
     color 160ms ease,
-    background-color 160ms ease;
+    background-color 160ms ease,
+    transform 170ms ease;
 }
 
 .widgetDateButton:hover,
 .widgetTimeButton:hover {
   border-color: aliceblue;
+}
+
+.widgetTimeButton:disabled {
+  cursor: default;
+}
+
+.widgetTopRowItem {
+  transform: translateY(-2px);
+}
+
+.widgetBottomRowItem {
+  transform: translateY(2px);
+}
+
+.widgetHiddenWhenAllDay {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.widgetTimeButtonReveal {
+  animation: widgetTimeButtonReveal 260ms ease-out;
+}
+
+@keyframes widgetTimeButtonReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .widgetAllDayToggle {
@@ -400,7 +436,7 @@
   white-space: nowrap;
 }
 
-.widgetAllDayText:hover{
+.widgetAllDayText:hover {
   cursor: pointer;
   color: aliceblue;
 }
@@ -425,11 +461,18 @@
 
   white-space: nowrap;
 
-  transition: color 160ms ease;
+  transition:
+    opacity 170ms ease,
+    visibility 170ms ease,
+    color 160ms ease;
 }
 
 .widgetFooterButton:hover {
   color: aliceblue;
+}
+
+.widgetFooterButton:disabled {
+  cursor: default;
 }
 
 .widgetFooterRepeat {
@@ -447,17 +490,6 @@
   grid-row: 3 / 4;
 
   transform: translateX(-8px);
-}
-
-.widgetScheduleGrid > :nth-child(1),
-.widgetScheduleGrid > :nth-child(2),
-.widgetScheduleGrid > :nth-child(4) {
-  transform: translateY(-2px);
-}
-
-.widgetScheduleGrid > :nth-child(5),
-.widgetScheduleGrid > :nth-child(6) {
-  transform: translateY(2px);
 }
 
 .dateTimeWidgetModal {
@@ -481,14 +513,28 @@
   animation: dateTimeWidgetModalIn 140ms ease-out;
 }
 
-@keyframes dateTimeWidgetModalIn {
-  from {
+.widgetTopRowItem {
+  --widget-row-y: -2px;
+  transform: translateY(var(--widget-row-y));
+}
+
+.widgetBottomRowItem {
+  --widget-row-y: 2px;
+  transform: translateY(var(--widget-row-y));
+}
+
+.widgetTimeButtonReveal {
+  animation: widgetTimeButtonReveal 360ms ease-out;
+}
+
+@keyframes widgetTimeButtonReveal {
+  0% {
     opacity: 0;
-    transform: translateX(8px) scale(0.985);
+    transform: translate(-10px, var(--widget-row-y, 0px));
   }
 
-  to {
+  100% {
     opacity: 1;
-    transform: translateX(0) scale(1);
+    transform: translate(0, var(--widget-row-y, 0px));
   }
 }

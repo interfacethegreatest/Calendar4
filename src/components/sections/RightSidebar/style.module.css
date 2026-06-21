@@ -19,7 +19,7 @@
 
   position: relative;
   z-index: 30;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .rightSidebarBanner {
@@ -458,4 +458,37 @@
 .widgetScheduleGrid > :nth-child(5),
 .widgetScheduleGrid > :nth-child(6) {
   transform: translateY(2px);
+}
+
+.dateTimeWidgetModal {
+  width: 363px;
+  height: 267px;
+
+  position: fixed;
+
+  margin-left: -2px;
+
+  background-color: rgb(35, 37, 49);
+  border: 1px solid rgba(240, 248, 255, 0.16);
+  border-radius: 4px;
+
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+
+  z-index: 99999;
+
+  box-sizing: border-box;
+
+  animation: dateTimeWidgetModalIn 140ms ease-out;
+}
+
+@keyframes dateTimeWidgetModalIn {
+  from {
+    opacity: 0;
+    transform: translateX(8px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
 }

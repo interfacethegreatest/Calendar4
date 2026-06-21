@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import styles from "./style.module.css";
 import { VscSmiley } from "react-icons/vsc";
 
@@ -20,6 +21,9 @@ const PLACEHOLDER_DURATION_MS = 5200;
 const ADD_TEXT_FLASH_MS = 420;
 const ADD_TEXT_UPDATE_DELAY_MS = 220;
 
+const DATE_TIME_MODAL_WIDTH = 363;
+const DATE_TIME_MODAL_TOP_OFFSET = 112;
+
 const RightSidebar: React.FC<RightSidebarProps> = ({ onClose }) => {
   const [textBoxClicked, setTextBoxClicked] = useState(true);
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
@@ -31,6 +35,16 @@ const RightSidebar: React.FC<RightSidebarProps> = ({ onClose }) => {
 
   const [allDay, setAllDay] = useState(false);
 
+  const [dateTimeModalOpen, setDateTimeModalOpen] = useState(false);
+  const [dateTimeModalPosition, setDateTimeModalPosition] = useState({
+    top: 0,
+    left: 0,
+  });
+
+  const rightSidebarRef = useRef<HTMLElement | null>(null);
+  const dateTimeWidgetRef = useRef<HTMLDivElement | null>(null);
+  const dateTimeModalRef = useRef<HTMLDivElement | null>(null);
+
   const addTextFlashTimeoutRef = useRef<ReturnType<
     typeof window.setTimeout
   > | null>(null);
@@ -40,6 +54,22 @@ const RightSidebar: React.FC<RightSidebarProps> = ({ onClose }) => {
   > | null>(null);
 
   const currentPlaceholder = rotatingPlaceholders[placeholderIndex];
+
+  const updateDateTimeModalPosition = useCallback(() => {
+    const sidebarRect = rightSidebarRef.current?.getBoundingClientRect();
+
+    if (!sidebarRect) return;
+
+    setDateTimeModalPosition({
+      top: sidebarRect.top + DATE_TIME_MODAL_TOP_OFFSET,
+      left: sidebarRect.left - DATE_TIME_MODAL_WIDTH,
+    });
+  }, []);
+
+  const openDateTimeModal = () => {
+    updateDateTimeModalPosition();
+    setDateTimeModalOpen(true);
+  };
 
   useEffect(() => {
     const interval = window.setInterval(() => {
@@ -63,6 +93,48 @@ const RightSidebar: React.FC<RightSidebarProps> = ({ onClose }) => {
     };
   }, []);
 
+  useEffect(() => {
+    if (!dateTimeModalOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+
+      const clickedInsideWidget =
+        dateTimeWidgetRef.current?.contains(target) ?? false;
+
+      const clickedInsideModal =
+        dateTimeModalRef.current?.contains(target) ?? false;
+
+      if (clickedInsideWidget || clickedInsideModal) {
+        return;
+      }
+
+      setDateTimeModalOpen(false);
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+    };
+  }, [dateTimeModalOpen]);
+
+  useEffect(() => {
+    if (!dateTimeModalOpen) return;
+
+    const handleWindowChange = () => {
+      updateDateTimeModalPosition();
+    };
+
+    window.addEventListener("resize", handleWindowChange);
+    window.addEventListener("scroll", handleWindowChange, true);
+
+    return () => {
+      window.removeEventListener("resize", handleWindowChange);
+      window.removeEventListener("scroll", handleWindowChange, true);
+    };
+  }, [dateTimeModalOpen, updateDateTimeModalPosition]);
+
   const flashAddTextBox = () => {
     setAddTextFlash(false);
 
@@ -84,10 +156,8 @@ const RightSidebar: React.FC<RightSidebarProps> = ({ onClose }) => {
   ) => {
     const nextValue = event.target.value;
 
-    // Top textbox updates instantly.
     setInputValue(nextValue);
 
-    // Add text box updates after a slight delay.
     if (addTextUpdateDelayRef.current) {
       window.clearTimeout(addTextUpdateDelayRef.current);
     }
@@ -99,7 +169,7 @@ const RightSidebar: React.FC<RightSidebarProps> = ({ onClose }) => {
   };
 
   return (
-    <aside className={styles.rightSidebar}>
+    <aside ref={rightSidebarRef} className={styles.rightSidebar}>
       <div
         className={`${styles.rightSidebarBanner} ${
           textBoxClicked ? styles.rightSidebarBannerActive : ""
@@ -165,7 +235,11 @@ const RightSidebar: React.FC<RightSidebarProps> = ({ onClose }) => {
         </div>
       </div>
 
-      <div className={styles.rightSidebarWidgetOne}>
+      <div
+        ref={dateTimeWidgetRef}
+        className={styles.rightSidebarWidgetOne}
+        onClick={openDateTimeModal}
+      >
         <div className={styles.widgetScheduleGrid}>
           <button type="button" className={styles.widgetDateButton}>
             05-23-2026
@@ -182,7 +256,8 @@ const RightSidebar: React.FC<RightSidebarProps> = ({ onClose }) => {
             }`}
             aria-label="All day toggle"
             aria-pressed={allDay}
-            onClick={() => {
+            onClick={(event) => {
+              event.stopPropagation();
               setAllDay((currentValue) => !currentValue);
             }}
           >
@@ -221,6 +296,22 @@ const RightSidebar: React.FC<RightSidebarProps> = ({ onClose }) => {
           </button>
         </div>
       </div>
+
+      {dateTimeModalOpen &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            ref={dateTimeModalRef}
+            className={styles.dateTimeWidgetModal}
+            style={{
+              top: `${dateTimeModalPosition.top}px`,
+              left: `${dateTimeModalPosition.left}px`,
+            }}
+            role="dialog"
+            aria-modal="false"
+          />,
+          document.body
+        )}
     </aside>
   );
 };

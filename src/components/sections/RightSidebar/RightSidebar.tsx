@@ -8,6 +8,15 @@ type RightSidebarProps = {
 };
 
 type DateButtonId = "startDate" | "endDate";
+type TimeInputId = "startTime" | "endTime";
+type ScheduleInputId = DateButtonId | TimeInputId;
+
+type ScheduleInputValues = {
+  startDate: string;
+  startTime: string;
+  endDate: string;
+  endTime: string;
+};
 
 const rotatingPlaceholders = [
   "Try: team lunch at noon for 45mins",
@@ -28,6 +37,144 @@ const DATE_TIME_MODAL_TOP_OFFSET = 112;
 
 const TIME_BUTTON_REVEAL_MS = 260;
 
+const scheduleInputFlow: ScheduleInputId[] = [
+  "startDate",
+  "startTime",
+  "endTime",
+  "endDate",
+];
+
+const initialScheduleInputValues: ScheduleInputValues = {
+  startDate: "23-05-2026",
+  startTime: "06:30 AM",
+  endDate: "23-05-2026",
+  endTime: "12:00 PM",
+};
+
+const normaliseDateInput = (value: string) => {
+  const trimmedValue = value.trim();
+
+  const dateMatch = /^(\d{2})[-/:](\d{2})[-/:](\d{2}|\d{4})$/.exec(
+    trimmedValue
+  );
+
+  if (!dateMatch) return null;
+
+  const day = Number(dateMatch[1]);
+  const month = Number(dateMatch[2]);
+  const rawYear = dateMatch[3];
+
+  const year = rawYear.length === 2 ? Number(`20${rawYear}`) : Number(rawYear);
+
+  if (day < 1 || day > 31) return null;
+  if (month < 1 || month > 12) return null;
+
+  const parsedDate = new Date(year, month - 1, day);
+
+  const isRealDate =
+    parsedDate.getFullYear() === year &&
+    parsedDate.getMonth() === month - 1 &&
+    parsedDate.getDate() === day;
+
+  if (!isRealDate) return null;
+
+  return `${String(day).padStart(2, "0")}-${String(month).padStart(
+    2,
+    "0"
+  )}-${year}`;
+};
+
+const normaliseTimeInput = (value: string) => {
+  const trimmedValue = value.trim();
+
+  const timeMatch = /^(\d{1,2}):([0-5]\d)\s*(AM|PM)$/i.exec(trimmedValue);
+
+  if (!timeMatch) return null;
+
+  const rawHours = Number(timeMatch[1]);
+  const minutes = timeMatch[2];
+  const period = timeMatch[3].toUpperCase();
+
+  if (rawHours < 1 || rawHours > 12) return null;
+
+  return `${String(rawHours).padStart(2, "0")}:${minutes} ${period}`;
+};
+
+const getDateParts = (dateValue: string) => {
+  const dateMatch = /^(\d{2})-(\d{2})-(\d{4})$/.exec(dateValue);
+
+  if (!dateMatch) return null;
+
+  return {
+    day: Number(dateMatch[1]),
+    month: Number(dateMatch[2]),
+    year: Number(dateMatch[3]),
+  };
+};
+
+const getTimeParts = (timeValue: string) => {
+  const timeMatch = /^(\d{2}):([0-5]\d)\s(AM|PM)$/.exec(timeValue);
+
+  if (!timeMatch) return null;
+
+  const displayHours = Number(timeMatch[1]);
+  const minutes = Number(timeMatch[2]);
+  const period = timeMatch[3];
+
+  let hours = displayHours;
+
+  if (period === "AM" && displayHours === 12) {
+    hours = 0;
+  }
+
+  if (period === "PM" && displayHours !== 12) {
+    hours = displayHours + 12;
+  }
+
+  return {
+    hours,
+    minutes,
+  };
+};
+
+const getScheduleDateTimeMs = (dateValue: string, timeValue: string) => {
+  const dateParts = getDateParts(dateValue);
+  const timeParts = getTimeParts(timeValue);
+
+  if (!dateParts || !timeParts) return null;
+
+  return new Date(
+    dateParts.year,
+    dateParts.month - 1,
+    dateParts.day,
+    timeParts.hours,
+    timeParts.minutes,
+    0,
+    0
+  ).getTime();
+};
+
+const keepScheduleRangeValid = (
+  values: ScheduleInputValues
+): ScheduleInputValues => {
+  const startMs = getScheduleDateTimeMs(values.startDate, values.startTime);
+  const endMs = getScheduleDateTimeMs(values.endDate, values.endTime);
+
+  if (startMs === null || endMs === null) {
+    return values;
+  }
+
+  if (endMs < startMs) {
+    return {
+      ...values,
+      endDate: values.startDate,
+      endTime: values.startTime,
+    };
+  }
+
+  return values;
+};
+
 const RightSidebar: React.FC<RightSidebarProps> = ({ onClose }) => {
   const [textBoxClicked, setTextBoxClicked] = useState(true);
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
@@ -39,6 +186,22 @@ const RightSidebar: React.FC<RightSidebarProps> = ({ onClose }) => {
 
   const [allDay, setAllDay] = useState(false);
   const [timeButtonsReveal, setTimeButtonsReveal] = useState(false);
+
+  const [scheduleInputValues, setScheduleInputValues] =
+    useState<ScheduleInputValues>(initialScheduleInputValues);
+
+  const lastValidScheduleInputValuesRef = useRef<ScheduleInputValues>(
+    initialScheduleInputValues
+  );
+
+  const scheduleInputRefs = useRef<
+    Record<ScheduleInputId, HTMLInputElement | null>
+  >({
+    startDate: null,
+    startTime: null,
+    endTime: null,
+    endDate: null,
+  });
 
   const [dateTimeModalOpen, setDateTimeModalOpen] = useState(false);
   const [activeDateButtonId, setActiveDateButtonId] =
@@ -67,6 +230,13 @@ const RightSidebar: React.FC<RightSidebarProps> = ({ onClose }) => {
 
   const currentPlaceholder = rotatingPlaceholders[placeholderIndex];
 
+  const setScheduleInputRef = useCallback(
+    (inputId: ScheduleInputId) => (element: HTMLInputElement | null) => {
+      scheduleInputRefs.current[inputId] = element;
+    },
+    []
+  );
+
   const updateDateTimeModalPosition = useCallback(() => {
     const sidebarRect = rightSidebarRef.current?.getBoundingClientRect();
 
@@ -83,28 +253,60 @@ const RightSidebar: React.FC<RightSidebarProps> = ({ onClose }) => {
     setActiveDateButtonId(null);
   }, []);
 
-  const handleDateButtonClick = useCallback(
+  const openDateTimeModalForDateInput = useCallback(
     (dateButtonId: DateButtonId) => {
-      if (dateTimeModalOpen) {
-        if (activeDateButtonId === dateButtonId) {
-          return;
-        }
-
-        closeDateTimeModal();
-        return;
-      }
-
       updateDateTimeModalPosition();
       setActiveDateButtonId(dateButtonId);
       setDateTimeModalOpen(true);
     },
-    [
-      dateTimeModalOpen,
-      activeDateButtonId,
-      closeDateTimeModal,
-      updateDateTimeModalPosition,
-    ]
+    [updateDateTimeModalPosition]
   );
+
+  const handleScheduleInputFocus = useCallback(
+    (inputId: ScheduleInputId) => {
+      if (inputId === "startDate" || inputId === "endDate") {
+        openDateTimeModalForDateInput(inputId);
+        return;
+      }
+
+      closeDateTimeModal();
+    },
+    [closeDateTimeModal, openDateTimeModalForDateInput]
+  );
+
+  const getNextScheduleInputId = useCallback(
+    (inputId: ScheduleInputId) => {
+      const currentIndex = scheduleInputFlow.indexOf(inputId);
+
+      for (
+        let nextIndex = currentIndex + 1;
+        nextIndex < scheduleInputFlow.length;
+        nextIndex += 1
+      ) {
+        const nextInputId = scheduleInputFlow[nextIndex];
+
+        if (allDay && (nextInputId === "startTime" || nextInputId === "endTime")) {
+          continue;
+        }
+
+        return nextInputId;
+      }
+
+      return null;
+    },
+    [allDay]
+  );
+
+  const focusScheduleInput = useCallback((inputId: ScheduleInputId) => {
+    window.requestAnimationFrame(() => {
+      const nextInput = scheduleInputRefs.current[inputId];
+
+      if (!nextInput) return;
+
+      nextInput.focus();
+      nextInput.select();
+    });
+  }, []);
 
   const triggerTimeButtonsReveal = useCallback(() => {
     setTimeButtonsReveal(false);
@@ -146,6 +348,74 @@ const RightSidebar: React.FC<RightSidebarProps> = ({ onClose }) => {
     },
     [triggerTimeButtonsReveal]
   );
+
+  const updateScheduleInputValue = (
+    inputId: ScheduleInputId,
+    value: string
+  ) => {
+    setScheduleInputValues((currentValues) => ({
+      ...currentValues,
+      [inputId]: value,
+    }));
+  };
+
+  const commitScheduleInputValue = (
+    inputId: ScheduleInputId,
+    value: string
+  ) => {
+    const normalisedValue =
+      inputId === "startDate" || inputId === "endDate"
+        ? normaliseDateInput(value)
+        : normaliseTimeInput(value);
+
+    setScheduleInputValues((currentValues) => {
+      const nextValues = normalisedValue
+        ? {
+            ...currentValues,
+            [inputId]: normalisedValue,
+          }
+        : {
+            ...currentValues,
+            [inputId]: lastValidScheduleInputValuesRef.current[inputId],
+          };
+
+      const rangeCheckedValues = keepScheduleRangeValid(nextValues);
+
+      lastValidScheduleInputValuesRef.current = rangeCheckedValues;
+
+      return rangeCheckedValues;
+    });
+  };
+
+  const handleScheduleInputKeyDown = (
+    event: React.KeyboardEvent<HTMLInputElement>,
+    inputId: ScheduleInputId
+  ) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+
+      commitScheduleInputValue(inputId, event.currentTarget.value);
+
+      const nextInputId = getNextScheduleInputId(inputId);
+
+      if (nextInputId) {
+        focusScheduleInput(nextInputId);
+        return;
+      }
+
+      event.currentTarget.blur();
+      closeDateTimeModal();
+    }
+
+    if (event.key === "Escape") {
+      event.preventDefault();
+
+      setScheduleInputValues(lastValidScheduleInputValuesRef.current);
+
+      event.currentTarget.blur();
+      closeDateTimeModal();
+    }
+  };
 
   useEffect(() => {
     const interval = window.setInterval(() => {
@@ -317,25 +587,48 @@ const RightSidebar: React.FC<RightSidebarProps> = ({ onClose }) => {
 
       <div ref={dateTimeWidgetRef} className={styles.rightSidebarWidgetOne}>
         <div className={styles.widgetScheduleGrid}>
-          <button
-            type="button"
+          <input
+            ref={setScheduleInputRef("startDate")}
+            type="text"
+            inputMode="numeric"
+            aria-label="Start date"
+            value={scheduleInputValues.startDate}
             className={`${styles.widgetDateButton} ${styles.widgetTopRowItem}`}
-            onClick={() => handleDateButtonClick("startDate")}
-          >
-            05-23-2026
-          </button>
+            onFocus={() => handleScheduleInputFocus("startDate")}
+            onChange={(event) =>
+              updateScheduleInputValue("startDate", event.target.value)
+            }
+            onBlur={(event) =>
+              commitScheduleInputValue("startDate", event.currentTarget.value)
+            }
+            onKeyDown={(event) =>
+              handleScheduleInputKeyDown(event, "startDate")
+            }
+          />
 
-          <button
-            type="button"
+          <input
+            ref={setScheduleInputRef("startTime")}
+            type="text"
+            inputMode="text"
+            aria-label="Start time"
             disabled={allDay}
             aria-hidden={allDay}
             tabIndex={allDay ? -1 : 0}
+            value={scheduleInputValues.startTime}
             className={`${styles.widgetTimeButton} ${styles.widgetTopRowItem} ${
               allDay ? styles.widgetHiddenWhenAllDay : ""
             } ${timeButtonsReveal ? styles.widgetTimeButtonReveal : ""}`}
-          >
-            6:30 AM
-          </button>
+            onFocus={() => handleScheduleInputFocus("startTime")}
+            onChange={(event) =>
+              updateScheduleInputValue("startTime", event.target.value)
+            }
+            onBlur={(event) =>
+              commitScheduleInputValue("startTime", event.currentTarget.value)
+            }
+            onKeyDown={(event) =>
+              handleScheduleInputKeyDown(event, "startTime")
+            }
+          />
 
           <button
             type="button"
@@ -351,25 +644,44 @@ const RightSidebar: React.FC<RightSidebarProps> = ({ onClose }) => {
 
           <div className={styles.widgetAllDayText}>All day?</div>
 
-          <button
-            type="button"
+          <input
+            ref={setScheduleInputRef("endDate")}
+            type="text"
+            inputMode="numeric"
+            aria-label="End date"
+            value={scheduleInputValues.endDate}
             className={`${styles.widgetDateButton} ${styles.widgetBottomRowItem}`}
-            onClick={() => handleDateButtonClick("endDate")}
-          >
-            05-23-2026
-          </button>
+            onFocus={() => handleScheduleInputFocus("endDate")}
+            onChange={(event) =>
+              updateScheduleInputValue("endDate", event.target.value)
+            }
+            onBlur={(event) =>
+              commitScheduleInputValue("endDate", event.currentTarget.value)
+            }
+            onKeyDown={(event) => handleScheduleInputKeyDown(event, "endDate")}
+          />
 
-          <button
-            type="button"
+          <input
+            ref={setScheduleInputRef("endTime")}
+            type="text"
+            inputMode="text"
+            aria-label="End time"
             disabled={allDay}
             aria-hidden={allDay}
             tabIndex={allDay ? -1 : 0}
+            value={scheduleInputValues.endTime}
             className={`${styles.widgetTimeButton} ${styles.widgetBottomRowItem} ${
               allDay ? styles.widgetHiddenWhenAllDay : ""
             } ${timeButtonsReveal ? styles.widgetTimeButtonReveal : ""}`}
-          >
-            12:00 PM
-          </button>
+            onFocus={() => handleScheduleInputFocus("endTime")}
+            onChange={(event) =>
+              updateScheduleInputValue("endTime", event.target.value)
+            }
+            onBlur={(event) =>
+              commitScheduleInputValue("endTime", event.currentTarget.value)
+            }
+            onKeyDown={(event) => handleScheduleInputKeyDown(event, "endTime")}
+          />
 
           <button
             type="button"

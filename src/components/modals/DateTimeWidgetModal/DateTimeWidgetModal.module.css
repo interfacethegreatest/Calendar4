@@ -1,0 +1,78 @@
+.dateTimeWidgetModal {
+  width: 363px;
+  height: 267px;
+
+  position: fixed;
+
+  margin-left: -2px;
+  padding-left: 24px;
+  padding-top: 8px;
+
+  /*
+    Same modal colour with slight transparency.
+    The inset overlay helps preserve the original colour.
+  */
+  background-color: rgba(35, 37, 49, 0.94);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+
+  border: 1px solid rgba(240, 248, 255, 0.16);
+  border-radius: 6px;
+
+  box-shadow:
+    inset 0 0 0 1000px rgba(35, 37, 49, 0.08),
+    0 18px 45px rgba(0, 0, 0, 0.35);
+
+  z-index: 99999;
+
+  box-sizing: border-box;
+
+  animation: dateTimeWidgetModalIn 140ms ease-out;
+}
+
+@keyframes dateTimeWidgetModalIn {
+  0% {
+    opacity: 0;
+    transform: translateX(8px) scale(0.985);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.dateTimeWidgetModalHeader{
+  height: 35px;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+}
+
+.dateTimeWidgetModalHeader h5{
+  color: aliceblue;
+  margin-top: 6px;
+}
+
+.closeRightSidebarButton {
+  width: 34px;
+  height: 34px;
+
+  color: rgb(104, 103, 103);
+  cursor: pointer;
+  font-size: 1.8rem;
+
+  background: transparent;
+  border: none;
+
+  position: absolute;
+  right: 0;
+  margin-right: 11px;
+
+
+  z-index: 2;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

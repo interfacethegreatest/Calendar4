@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import styles from "./style.module.css";
 import { VscSmiley } from "react-icons/vsc";
+import DateTimeWidgetModal from "@/components/modals/DateTimeWidgetModal/DateTimeWidgetModal";
 
 type RightSidebarProps = {
   onClose: () => void;
@@ -33,7 +34,7 @@ const ADD_TEXT_FLASH_MS = 420;
 const ADD_TEXT_UPDATE_DELAY_MS = 220;
 
 const DATE_TIME_MODAL_WIDTH = 363;
-const DATE_TIME_MODAL_TOP_OFFSET = 112;
+const DATE_TIME_MODAL_TOP_OFFSET = 97;
 
 const TIME_BUTTON_REVEAL_MS = 260;
 
@@ -716,21 +717,11 @@ const RightSidebar: React.FC<RightSidebarProps> = ({ onClose }) => {
         </div>
       </div>
 
-      {dateTimeModalOpen &&
-        typeof document !== "undefined" &&
-        createPortal(
-          <div
-            ref={dateTimeModalRef}
-            className={styles.dateTimeWidgetModal}
-            style={{
-              top: `${dateTimeModalPosition.top}px`,
-              left: `${dateTimeModalPosition.left}px`,
-            }}
-            role="dialog"
-            aria-modal="false"
-          />,
-          document.body
-        )}
+      <DateTimeWidgetModal
+        isOpen={dateTimeModalOpen}
+        position={dateTimeModalPosition}
+        modalRef={dateTimeModalRef}
+      />
     </aside>
   );
 };

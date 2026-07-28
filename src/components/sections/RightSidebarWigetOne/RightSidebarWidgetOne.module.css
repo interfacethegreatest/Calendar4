@@ -1,0 +1,272 @@
+.rightSidebarWidgetOne {
+  width: 93%;
+  height: 115px;
+
+  border: 1px solid rgba(54, 54, 66, 0.95);
+  background-color: rgb(47, 47, 57);
+
+  margin-top: 15px;
+  margin-left: auto;
+  margin-right: auto;
+
+  border-radius: 6px;
+
+  box-sizing: border-box;
+
+  padding: 16px 14px 12px 14px;
+
+  overflow: hidden;
+}
+
+.widgetScheduleGrid {
+  width: 100%;
+  height: 100%;
+
+  display: grid;
+
+  grid-template-columns: 108px 96px 34px 1fr;
+  grid-template-rows: 28px 28px 1fr;
+
+  align-items: center;
+
+  box-sizing: border-box;
+}
+
+.widgetDateButton,
+.widgetTimeButton {
+  background-color: transparent;
+  border: 1px solid transparent;
+  outline: none;
+
+  color: rgba(240, 248, 255, 0.86);
+  font-size: 0.87rem;
+  font-weight: 450;
+  font-family: inherit;
+  letter-spacing: 0.01em;
+
+  padding: 4px 6px;
+  margin-left: -6px;
+
+  border-radius: 5px;
+
+  cursor: text;
+
+  white-space: nowrap;
+
+  box-sizing: border-box;
+
+  caret-color: aliceblue;
+
+  transition:
+    opacity 170ms ease,
+    visibility 170ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    background-color 160ms ease,
+    transform 170ms ease;
+}
+
+.widgetDateButton {
+  width: 96px;
+}
+
+.widgetTimeButton {
+  width: 82px;
+}
+
+.widgetDateButton:hover,
+.widgetTimeButton:hover,
+.widgetDateButton:focus,
+.widgetTimeButton:focus {
+  border-color: aliceblue;
+}
+
+.widgetDateButton:focus,
+.widgetTimeButton:focus {
+  background-color: rgba(240, 248, 255, 0.045);
+}
+
+.widgetTimeButton:disabled {
+  cursor: default;
+}
+
+.widgetDateButton::selection,
+.widgetTimeButton::selection {
+  background-color: rgba(240, 248, 255, 0.22);
+}
+
+.widgetTopRowItem {
+  --widget-row-y: -2px;
+
+  transform: translateY(var(--widget-row-y));
+}
+
+.widgetBottomRowItem {
+  --widget-row-y: 2px;
+
+  transform: translateY(var(--widget-row-y));
+}
+
+.widgetHiddenWhenAllDay {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.widgetTimeButtonReveal {
+  animation: widgetTimeButtonReveal 360ms ease-out;
+}
+
+@keyframes widgetTimeButtonReveal {
+  0% {
+    opacity: 0;
+    transform: translate(
+      -10px,
+      var(--widget-row-y, 0px)
+    );
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate(
+      0,
+      var(--widget-row-y, 0px)
+    );
+  }
+}
+
+.widgetAllDayToggle {
+  width: 28px;
+  height: 15px;
+
+  border: none;
+  outline: none;
+
+  border-radius: 999px;
+
+  background-color: rgba(93, 93, 106, 0.9);
+
+  position: relative;
+
+  padding: 0;
+
+  cursor: pointer;
+
+  justify-self: end;
+
+  transform: translate(5px, -2px);
+
+  transition:
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.widgetAllDayToggle span {
+  width: 16px;
+  height: 16px;
+
+  border-radius: 50%;
+
+  background-color: rgba(255, 255, 255, 0.96);
+
+  position: absolute;
+  top: 50%;
+  left: -1px;
+
+  transform: translateY(-50%);
+
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+
+  transition: transform 180ms ease;
+}
+
+.widgetAllDayToggleActive {
+  background-color: rgba(166, 210, 247, 0.8);
+}
+
+.widgetAllDayToggleActive span {
+  transform: translate(13px, -50%);
+}
+
+.widgetAllDayText {
+  color: rgba(240, 248, 255, 0.38);
+  font-size: 0.82rem;
+  font-weight: 300;
+
+  padding-left: 16px;
+
+  white-space: nowrap;
+}
+
+.widgetAllDayText:hover {
+  cursor: pointer;
+  color: aliceblue;
+}
+
+.widgetFooterButton {
+  background: transparent;
+  border: none;
+  outline: none;
+
+  color: rgba(240, 248, 255, 0.42);
+  font-size: 0.82rem;
+  font-weight: 300;
+  font-family: inherit;
+
+  padding: 0;
+  margin: 0;
+
+  cursor: pointer;
+
+  align-self: end;
+  justify-self: start;
+
+  white-space: nowrap;
+
+  transition:
+    opacity 170ms ease,
+    visibility 170ms ease,
+    color 160ms ease;
+}
+
+.widgetFooterButton:hover {
+  color: aliceblue;
+}
+
+.widgetFooterButton:disabled {
+  cursor: default;
+}
+
+.widgetFooterRepeat {
+  grid-column: 1 / 2;
+  grid-row: 3 / 4;
+}
+
+.widgetFooterZone {
+  grid-column: 2 / 3;
+  grid-row: 3 / 4;
+}
+
+.widgetFooterBuffer {
+  grid-column: 3 / 5;
+  grid-row: 3 / 4;
+
+  transform: translateX(-8px);
+}
+
+/*
+ * While a date modal is open, controls in this widget become
+ * dismissal targets instead of clickable controls.
+ */
+.rightSidebarWidgetModalOpen,
+.rightSidebarWidgetModalOpen * {
+  cursor: default !important;
+}
+
+/*
+ * The input that owns the currently open modal remains visibly
+ * editable.
+ */
+.rightSidebarWidgetModalOpen .widgetActiveDateInput {
+  cursor: text !important;
+}

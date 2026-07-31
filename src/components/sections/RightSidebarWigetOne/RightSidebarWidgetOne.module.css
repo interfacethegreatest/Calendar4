@@ -270,3 +270,10 @@
 .rightSidebarWidgetModalOpen .widgetActiveDateInput {
   cursor: text !important;
 }
+
+.widgetTimeButton.widgetActiveTimeInput {
+  border-color: aliceblue;
+  box-shadow:
+    inset 0 0 0 1px rgba(116, 151, 255, 0.28),
+    0 0 0 1px rgba(116, 151, 255, 0.14);
+}

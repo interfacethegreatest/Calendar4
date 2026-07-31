@@ -9,6 +9,7 @@ import React, {
 } from "react";
 import DateTimeWidgetModal from "@/components/modals/DateTimeWidgetModal/DateTimeWidgetModal";
 import DateTimeWidgetModalEnd from "@/components/modals/DateTimeWidgetModalEnd/DateTimeWidgetModalEnd";
+import StartTimeWidgetModal from "@/components/modals/StartTimeWidgetModal/StartTimeWidgetModal";
 import styles from "./RightSidebarWidgetOne.module.css";
 
 type DateButtonId =
@@ -30,9 +31,15 @@ type ScheduleInputValues = {
   endTime: string;
 };
 
-type DateTimeModalTarget =
-  | "start"
-  | "end";
+type ScheduleModalTarget =
+  | "startDate"
+  | "endDate"
+  | "startTime";
+
+type ModalPosition = {
+  top: number;
+  left: number;
+};
 
 type RightSidebarWidgetOneProps = {
   sidebarRef: React.RefObject<
@@ -42,6 +49,11 @@ type RightSidebarWidgetOneProps = {
 
 const DATE_TIME_MODAL_WIDTH = 363;
 const DATE_TIME_MODAL_TOP_OFFSET = 97;
+
+const START_TIME_MODAL_WIDTH = 88;
+const START_TIME_MODAL_HEIGHT = 211;
+const START_TIME_MODAL_GAP = 4;
+const START_TIME_MODAL_VIEWPORT_PADDING = 8;
 
 const TIME_BUTTON_REVEAL_MS = 260;
 const SUPPRESSED_CLICK_RESET_MS = 500;
@@ -53,13 +65,12 @@ const scheduleInputFlow: ScheduleInputId[] = [
   "endDate",
 ];
 
-const initialScheduleInputValues: ScheduleInputValues =
-  {
-    startDate: "23-05-2026",
-    startTime: "06:30 AM",
-    endDate: "23-05-2026",
-    endTime: "12:00 PM",
-  };
+const initialScheduleInputValues: ScheduleInputValues = {
+  startDate: "23-05-2026",
+  startTime: "06:30 AM",
+  endDate: "23-05-2026",
+  endTime: "12:00 PM",
+};
 
 const formatDateForInput = (
   date: Date
@@ -72,19 +83,15 @@ const formatDateForInput = (
     date.getMonth() + 1
   ).padStart(2, "0");
 
-  const year = date.getFullYear();
-
-  return `${day}-${month}-${year}`;
+  return `${day}-${month}-${date.getFullYear()}`;
 };
 
 const normaliseDateInput = (
   value: string
 ): string | null => {
-  const trimmedValue = value.trim();
-
   const dateMatch =
     /^(\d{2})[-/:](\d{2})[-/:](\d{2}|\d{4})$/.exec(
-      trimmedValue
+      value.trim()
     );
 
   if (!dateMatch) {
@@ -94,17 +101,17 @@ const normaliseDateInput = (
   const day = Number(dateMatch[1]);
   const month = Number(dateMatch[2]);
   const rawYear = dateMatch[3];
-
   const year =
     rawYear.length === 2
       ? Number(`20${rawYear}`)
       : Number(rawYear);
 
-  if (day < 1 || day > 31) {
-    return null;
-  }
-
-  if (month < 1 || month > 12) {
+  if (
+    day < 1 ||
+    day > 31 ||
+    month < 1 ||
+    month > 12
+  ) {
     return null;
   }
 
@@ -135,37 +142,25 @@ const normaliseDateInput = (
 const normaliseTimeInput = (
   value: string
 ): string | null => {
-  const trimmedValue = value.trim();
-
   const timeMatch =
     /^(\d{1,2}):([0-5]\d)\s*(AM|PM)$/i.exec(
-      trimmedValue
+      value.trim()
     );
 
   if (!timeMatch) {
     return null;
   }
 
-  const rawHours = Number(
-    timeMatch[1]
-  );
+  const hours = Number(timeMatch[1]);
 
-  const minutes = timeMatch[2];
-
-  const period =
-    timeMatch[3].toUpperCase();
-
-  if (
-    rawHours < 1 ||
-    rawHours > 12
-  ) {
+  if (hours < 1 || hours > 12) {
     return null;
   }
 
-  return `${String(rawHours).padStart(
+  return `${String(hours).padStart(
     2,
     "0"
-  )}:${minutes} ${period}`;
+  )}:${timeMatch[2]} ${timeMatch[3].toUpperCase()}`;
 };
 
 const getDateParts = (
@@ -202,11 +197,9 @@ const getTimeParts = (
   const displayHours = Number(
     timeMatch[1]
   );
-
   const minutes = Number(
     timeMatch[2]
   );
-
   const period = timeMatch[3];
 
   let hours = displayHours;
@@ -237,7 +230,6 @@ const getScheduleDateTime = (
 ): Date | null => {
   const dateParts =
     getDateParts(dateValue);
-
   const timeParts =
     getTimeParts(timeValue);
 
@@ -304,20 +296,35 @@ const keepScheduleRangeValid = (
 
   if (
     startMs === null ||
-    endMs === null
+    endMs === null ||
+    endMs >= startMs
   ) {
     return values;
   }
 
-  if (endMs < startMs) {
-    return {
-      ...values,
-      endDate: values.startDate,
-      endTime: values.startTime,
-    };
+  return {
+    ...values,
+    endDate: values.startDate,
+    endTime: values.startTime,
+  };
+};
+
+const getModalTargetForInput = (
+  inputId: ScheduleInputId
+): ScheduleModalTarget | null => {
+  if (inputId === "startDate") {
+    return "startDate";
   }
 
-  return values;
+  if (inputId === "endDate") {
+    return "endDate";
+  }
+
+  if (inputId === "startTime") {
+    return "startTime";
+  }
+
+  return null;
 };
 
 const RightSidebarWidgetOne: React.FC<
@@ -339,22 +346,30 @@ const RightSidebarWidgetOne: React.FC<
   );
 
   const [
-    activeDateTimeModal,
-    setActiveDateTimeModal,
-  ] = useState<DateTimeModalTarget | null>(
+    activeScheduleModal,
+    setActiveScheduleModal,
+  ] = useState<ScheduleModalTarget | null>(
     null
   );
-
-  const dateTimeModalOpen =
-    activeDateTimeModal !== null;
 
   const [
     dateTimeModalPosition,
     setDateTimeModalPosition,
-  ] = useState({
+  ] = useState<ModalPosition>({
     top: 0,
     left: 0,
   });
+
+  const [
+    startTimeModalPosition,
+    setStartTimeModalPosition,
+  ] = useState<ModalPosition>({
+    top: 0,
+    left: 0,
+  });
+
+  const scheduleModalOpen =
+    activeScheduleModal !== null;
 
   const lastValidScheduleInputValuesRef =
     useRef<ScheduleInputValues>(
@@ -388,6 +403,11 @@ const RightSidebarWidgetOne: React.FC<
       null
     );
 
+  const startTimeModalRef =
+    useRef<HTMLDivElement | null>(
+      null
+    );
+
   const timeButtonsRevealTimeoutRef =
     useRef<ReturnType<
       typeof window.setTimeout
@@ -401,30 +421,29 @@ const RightSidebarWidgetOne: React.FC<
       typeof window.setTimeout
     > | null>(null);
 
-  /*
-   * Each modal receives the complete date/time pair for its
-   * corresponding row. Selecting a calendar day changes only
-   * the date and preserves the existing time value.
-   */
-  const startModalDateTime = useMemo(() => {
-    return getScheduleDateTime(
+  const startModalDateTime = useMemo(
+    () =>
+      getScheduleDateTime(
+        scheduleInputValues.startDate,
+        scheduleInputValues.startTime
+      ),
+    [
       scheduleInputValues.startDate,
-      scheduleInputValues.startTime
-    );
-  }, [
-    scheduleInputValues.startDate,
-    scheduleInputValues.startTime,
-  ]);
+      scheduleInputValues.startTime,
+    ]
+  );
 
-  const endModalDateTime = useMemo(() => {
-    return getScheduleDateTime(
+  const endModalDateTime = useMemo(
+    () =>
+      getScheduleDateTime(
+        scheduleInputValues.endDate,
+        scheduleInputValues.endTime
+      ),
+    [
       scheduleInputValues.endDate,
-      scheduleInputValues.endTime
-    );
-  }, [
-    scheduleInputValues.endDate,
-    scheduleInputValues.endTime,
-  ]);
+      scheduleInputValues.endTime,
+    ]
+  );
 
   const setScheduleInputRef =
     useCallback(
@@ -454,48 +473,157 @@ const RightSidebarWidgetOne: React.FC<
         top:
           sidebarRect.top +
           DATE_TIME_MODAL_TOP_OFFSET,
-
         left:
           sidebarRect.left -
           DATE_TIME_MODAL_WIDTH,
       });
     }, [sidebarRef]);
 
-  const closeDateTimeModal =
+  const updateStartTimeModalPosition =
     useCallback(() => {
-      setActiveDateTimeModal(null);
+      const inputRect =
+        scheduleInputRefs.current.startTime?.getBoundingClientRect();
+
+      if (!inputRect) {
+        return;
+      }
+
+      const centredLeft =
+        inputRect.left +
+        (inputRect.width -
+          START_TIME_MODAL_WIDTH) /
+          2;
+
+      const maximumLeft = Math.max(
+        START_TIME_MODAL_VIEWPORT_PADDING,
+        window.innerWidth -
+          START_TIME_MODAL_WIDTH -
+          START_TIME_MODAL_VIEWPORT_PADDING
+      );
+
+      const left = Math.min(
+        Math.max(
+          centredLeft,
+          START_TIME_MODAL_VIEWPORT_PADDING
+        ),
+        maximumLeft
+      );
+
+      const topBelow =
+        inputRect.bottom +
+        START_TIME_MODAL_GAP;
+
+      const fitsBelow =
+        topBelow +
+          START_TIME_MODAL_HEIGHT <=
+        window.innerHeight -
+          START_TIME_MODAL_VIEWPORT_PADDING;
+
+      const top = fitsBelow
+        ? topBelow
+        : Math.max(
+            START_TIME_MODAL_VIEWPORT_PADDING,
+            inputRect.top -
+              START_TIME_MODAL_GAP -
+              START_TIME_MODAL_HEIGHT
+          );
+
+      setStartTimeModalPosition({
+        top,
+        left,
+      });
     }, []);
 
-  const openDateTimeModal =
+  const closeScheduleModal =
+    useCallback(() => {
+      setActiveScheduleModal(null);
+    }, []);
+
+  const openScheduleModal =
     useCallback(
-      (target: DateTimeModalTarget) => {
-        updateDateTimeModalPosition();
-        setActiveDateTimeModal(target);
+      (target: ScheduleModalTarget) => {
+        if (target === "startTime") {
+          updateStartTimeModalPosition();
+        } else {
+          updateDateTimeModalPosition();
+        }
+
+        setActiveScheduleModal(target);
       },
-      [updateDateTimeModalPosition]
+      [
+        updateDateTimeModalPosition,
+        updateStartTimeModalPosition,
+      ]
     );
 
   const handleScheduleInputFocus =
     useCallback(
       (inputId: ScheduleInputId) => {
-        if (inputId === "startDate") {
-          openDateTimeModal("start");
+        const target =
+          getModalTargetForInput(
+            inputId
+          );
+
+        if (target) {
+          openScheduleModal(target);
           return;
         }
 
-        if (
-          inputId === "endDate" ||
-          inputId === "endTime"
-        ) {
-          openDateTimeModal("end");
-          return;
-        }
-
-        closeDateTimeModal();
+        closeScheduleModal();
       },
       [
-        closeDateTimeModal,
-        openDateTimeModal,
+        closeScheduleModal,
+        openScheduleModal,
+      ]
+    );
+
+  /*
+   * When any modal is already open, clicking a date or the start-time
+   * input closes the current modal without immediately opening another.
+   * This preserves the close-first behaviour used by the date modals.
+   */
+  const handleScheduleInputPointerDown =
+    useCallback(
+      (
+        event: React.PointerEvent<HTMLInputElement>,
+        inputId: ScheduleInputId
+      ) => {
+        const target =
+          getModalTargetForInput(
+            inputId
+          );
+
+        if (scheduleModalOpen) {
+          closeScheduleModal();
+
+          if (!target) {
+            return;
+          }
+
+          event.preventDefault();
+          event.stopPropagation();
+
+          const activeElement =
+            document.activeElement;
+
+          if (
+            activeElement instanceof
+            HTMLElement
+          ) {
+            activeElement.blur();
+          }
+
+          return;
+        }
+
+        if (target) {
+          openScheduleModal(target);
+        }
+      },
+      [
+        closeScheduleModal,
+        openScheduleModal,
+        scheduleModalOpen,
       ]
     );
 
@@ -512,16 +640,11 @@ const RightSidebarWidgetOne: React.FC<
 
         setScheduleInputValues(
           (currentValues) => {
-            const nextValues: ScheduleInputValues =
-              {
+            const rangeCheckedValues =
+              keepScheduleRangeValid({
                 ...currentValues,
                 [inputId]: formattedDate,
-              };
-
-            const rangeCheckedValues =
-              keepScheduleRangeValid(
-                nextValues
-              );
+              });
 
             lastValidScheduleInputValuesRef.current =
               rangeCheckedValues;
@@ -553,6 +676,39 @@ const RightSidebarWidgetOne: React.FC<
         );
       },
       [applyModalDateSelection]
+    );
+
+  const handleStartTimeSelect =
+    useCallback(
+      (selectedTime: string) => {
+        const normalisedTime =
+          normaliseTimeInput(
+            selectedTime
+          );
+
+        if (!normalisedTime) {
+          return;
+        }
+
+        setScheduleInputValues(
+          (currentValues) => {
+            const rangeCheckedValues =
+              keepScheduleRangeValid({
+                ...currentValues,
+                startTime:
+                  normalisedTime,
+              });
+
+            lastValidScheduleInputValuesRef.current =
+              rangeCheckedValues;
+
+            return rangeCheckedValues;
+          }
+        );
+
+        closeScheduleModal();
+      },
+      [closeScheduleModal]
     );
 
   const getNextScheduleInputId =
@@ -597,9 +753,7 @@ const RightSidebarWidgetOne: React.FC<
 
   const focusScheduleInput =
     useCallback(
-      (
-        inputId: ScheduleInputId
-      ) => {
+      (inputId: ScheduleInputId) => {
         window.requestAnimationFrame(
           () => {
             const nextInput =
@@ -637,7 +791,9 @@ const RightSidebarWidgetOne: React.FC<
 
           timeButtonsRevealTimeoutRef.current =
             window.setTimeout(() => {
-              setTimeButtonsReveal(false);
+              setTimeButtonsReveal(
+                false
+              );
             }, TIME_BUTTON_REVEAL_MS);
         }
       );
@@ -650,40 +806,40 @@ const RightSidebarWidgetOne: React.FC<
       ) => {
         event.stopPropagation();
 
-        setAllDay(
-          (currentValue) => {
-            const nextValue =
-              !currentValue;
+        setAllDay((currentValue) => {
+          const nextValue =
+            !currentValue;
 
-            if (
-              currentValue &&
-              !nextValue
-            ) {
-              triggerTimeButtonsReveal();
-            }
-
-            if (
-              !currentValue &&
-              nextValue
-            ) {
-              setTimeButtonsReveal(
-                false
-              );
-
-              if (
-                timeButtonsRevealTimeoutRef.current
-              ) {
-                window.clearTimeout(
-                  timeButtonsRevealTimeoutRef.current
-                );
-              }
-            }
-
-            return nextValue;
+          if (
+            currentValue &&
+            !nextValue
+          ) {
+            triggerTimeButtonsReveal();
           }
-        );
+
+          if (
+            !currentValue &&
+            nextValue
+          ) {
+            setTimeButtonsReveal(false);
+            closeScheduleModal();
+
+            if (
+              timeButtonsRevealTimeoutRef.current
+            ) {
+              window.clearTimeout(
+                timeButtonsRevealTimeoutRef.current
+              );
+            }
+          }
+
+          return nextValue;
+        });
       },
-      [triggerTimeButtonsReveal]
+      [
+        closeScheduleModal,
+        triggerTimeButtonsReveal,
+      ]
     );
 
   const updateScheduleInputValue = (
@@ -755,15 +911,15 @@ const RightSidebarWidgetOne: React.FC<
         );
 
       if (nextInputId) {
+        closeScheduleModal();
         focusScheduleInput(
           nextInputId
         );
-
         return;
       }
 
       event.currentTarget.blur();
-      closeDateTimeModal();
+      closeScheduleModal();
     }
 
     if (event.key === "Escape") {
@@ -774,7 +930,7 @@ const RightSidebarWidgetOne: React.FC<
       );
 
       event.currentTarget.blur();
-      closeDateTimeModal();
+      closeScheduleModal();
     }
   };
 
@@ -783,7 +939,7 @@ const RightSidebarWidgetOne: React.FC<
       (
         event: React.PointerEvent<HTMLDivElement>
       ) => {
-        if (!dateTimeModalOpen) {
+        if (!scheduleModalOpen) {
           return;
         }
 
@@ -795,22 +951,12 @@ const RightSidebarWidgetOne: React.FC<
           return;
         }
 
-        const clickedModalInput =
+        const clickedScheduleInput =
           target.closest(
-            "[data-modal-target]"
-          ) as HTMLInputElement | null;
+            "[data-schedule-input-id]"
+          );
 
-        const clickedModalTarget =
-          clickedModalInput?.dataset
-            .modalTarget as
-            | DateTimeModalTarget
-            | undefined;
-
-        /*
-         * Allow focus to keep the current modal open or switch
-         * directly between the start and end modal.
-         */
-        if (clickedModalTarget) {
+        if (clickedScheduleInput) {
           return;
         }
 
@@ -837,7 +983,7 @@ const RightSidebarWidgetOne: React.FC<
         event.preventDefault();
         event.stopPropagation();
 
-        closeDateTimeModal();
+        closeScheduleModal();
 
         const activeElement =
           document.activeElement;
@@ -850,8 +996,8 @@ const RightSidebarWidgetOne: React.FC<
         }
       },
       [
-        closeDateTimeModal,
-        dateTimeModalOpen,
+        closeScheduleModal,
+        scheduleModalOpen,
       ]
     );
 
@@ -907,7 +1053,7 @@ const RightSidebarWidgetOne: React.FC<
   }, []);
 
   useEffect(() => {
-    if (!dateTimeModalOpen) {
+    if (!scheduleModalOpen) {
       return;
     }
 
@@ -931,6 +1077,9 @@ const RightSidebarWidgetOne: React.FC<
         ) ?? false) ||
         (endDateTimeModalRef.current?.contains(
           target
+        ) ?? false) ||
+        (startTimeModalRef.current?.contains(
+          target
         ) ?? false);
 
       if (
@@ -940,7 +1089,7 @@ const RightSidebarWidgetOne: React.FC<
         return;
       }
 
-      closeDateTimeModal();
+      closeScheduleModal();
     };
 
     document.addEventListener(
@@ -955,19 +1104,26 @@ const RightSidebarWidgetOne: React.FC<
       );
     };
   }, [
-    dateTimeModalOpen,
-    closeDateTimeModal,
+    closeScheduleModal,
+    scheduleModalOpen,
   ]);
 
   useEffect(() => {
-    if (!dateTimeModalOpen) {
+    if (!scheduleModalOpen) {
       return;
     }
 
-    const handleWindowChange =
-      () => {
-        updateDateTimeModalPosition();
-      };
+    const handleWindowChange = () => {
+      if (
+        activeScheduleModal ===
+        "startTime"
+      ) {
+        updateStartTimeModalPosition();
+        return;
+      }
+
+      updateDateTimeModalPosition();
+    };
 
     window.addEventListener(
       "resize",
@@ -993,8 +1149,10 @@ const RightSidebarWidgetOne: React.FC<
       );
     };
   }, [
-    dateTimeModalOpen,
+    activeScheduleModal,
+    scheduleModalOpen,
     updateDateTimeModalPosition,
+    updateStartTimeModalPosition,
   ]);
 
   return (
@@ -1004,7 +1162,7 @@ const RightSidebarWidgetOne: React.FC<
         className={`${
           styles.rightSidebarWidgetOne
         } ${
-          dateTimeModalOpen
+          scheduleModalOpen
             ? styles.rightSidebarWidgetModalOpen
             : ""
         }`}
@@ -1024,7 +1182,7 @@ const RightSidebarWidgetOne: React.FC<
             ref={setScheduleInputRef(
               "startDate"
             )}
-            data-modal-target="start"
+            data-schedule-input-id="startDate"
             type="text"
             inputMode="numeric"
             aria-label="Start date"
@@ -1036,12 +1194,17 @@ const RightSidebarWidgetOne: React.FC<
             } ${
               styles.widgetTopRowItem
             } ${
-              dateTimeModalOpen &&
-              activeDateTimeModal ===
-                "start"
+              activeScheduleModal ===
+              "startDate"
                 ? styles.widgetActiveDateInput
                 : ""
             }`}
+            onPointerDown={(event) => {
+              handleScheduleInputPointerDown(
+                event,
+                "startDate"
+              );
+            }}
             onFocus={() => {
               handleScheduleInputFocus(
                 "startDate"
@@ -1074,6 +1237,12 @@ const RightSidebarWidgetOne: React.FC<
             type="text"
             inputMode="text"
             aria-label="Start time"
+            aria-haspopup="listbox"
+            aria-expanded={
+              activeScheduleModal ===
+              "startTime"
+            }
+            data-schedule-input-id="startTime"
             disabled={allDay}
             aria-hidden={allDay}
             tabIndex={allDay ? -1 : 0}
@@ -1092,7 +1261,18 @@ const RightSidebarWidgetOne: React.FC<
               timeButtonsReveal
                 ? styles.widgetTimeButtonReveal
                 : ""
+            } ${
+              activeScheduleModal ===
+              "startTime"
+                ? styles.widgetActiveTimeInput
+                : ""
             }`}
+            onPointerDown={(event) => {
+              handleScheduleInputPointerDown(
+                event,
+                "startTime"
+              );
+            }}
             onFocus={() => {
               handleScheduleInputFocus(
                 "startTime"
@@ -1146,7 +1326,7 @@ const RightSidebarWidgetOne: React.FC<
             ref={setScheduleInputRef(
               "endDate"
             )}
-            data-modal-target="end"
+            data-schedule-input-id="endDate"
             type="text"
             inputMode="numeric"
             aria-label="End date"
@@ -1158,12 +1338,17 @@ const RightSidebarWidgetOne: React.FC<
             } ${
               styles.widgetBottomRowItem
             } ${
-              dateTimeModalOpen &&
-              activeDateTimeModal ===
-                "end"
+              activeScheduleModal ===
+              "endDate"
                 ? styles.widgetActiveDateInput
                 : ""
             }`}
+            onPointerDown={(event) => {
+              handleScheduleInputPointerDown(
+                event,
+                "endDate"
+              );
+            }}
             onFocus={() => {
               handleScheduleInputFocus(
                 "endDate"
@@ -1196,7 +1381,7 @@ const RightSidebarWidgetOne: React.FC<
             type="text"
             inputMode="text"
             aria-label="End time"
-            data-modal-target="end"
+            data-schedule-input-id="endTime"
             disabled={allDay}
             aria-hidden={allDay}
             tabIndex={allDay ? -1 : 0}
@@ -1208,12 +1393,6 @@ const RightSidebarWidgetOne: React.FC<
             } ${
               styles.widgetBottomRowItem
             } ${
-              dateTimeModalOpen &&
-              activeDateTimeModal ===
-                "end"
-                ? styles.widgetActiveDateInput
-                : ""
-            } ${
               allDay
                 ? styles.widgetHiddenWhenAllDay
                 : ""
@@ -1222,6 +1401,12 @@ const RightSidebarWidgetOne: React.FC<
                 ? styles.widgetTimeButtonReveal
                 : ""
             }`}
+            onPointerDown={(event) => {
+              handleScheduleInputPointerDown(
+                event,
+                "endTime"
+              );
+            }}
             onFocus={() => {
               handleScheduleInputFocus(
                 "endTime"
@@ -1298,7 +1483,8 @@ const RightSidebarWidgetOne: React.FC<
 
       <DateTimeWidgetModal
         isOpen={
-          activeDateTimeModal === "start"
+          activeScheduleModal ===
+          "startDate"
         }
         position={dateTimeModalPosition}
         modalRef={startDateTimeModalRef}
@@ -1306,12 +1492,13 @@ const RightSidebarWidgetOne: React.FC<
         onSelectDate={
           handleStartModalDateSelect
         }
-        onClose={closeDateTimeModal}
+        onClose={closeScheduleModal}
       />
 
       <DateTimeWidgetModalEnd
         isOpen={
-          activeDateTimeModal === "end"
+          activeScheduleModal ===
+          "endDate"
         }
         position={dateTimeModalPosition}
         modalRef={endDateTimeModalRef}
@@ -1319,7 +1506,23 @@ const RightSidebarWidgetOne: React.FC<
         onSelectDate={
           handleEndModalDateSelect
         }
-        onClose={closeDateTimeModal}
+        onClose={closeScheduleModal}
+      />
+
+      <StartTimeWidgetModal
+        isOpen={
+          activeScheduleModal ===
+          "startTime"
+        }
+        position={startTimeModalPosition}
+        modalRef={startTimeModalRef}
+        selectedTime={
+          scheduleInputValues.startTime
+        }
+        onSelectTime={
+          handleStartTimeSelect
+        }
+        onClose={closeScheduleModal}
       />
     </>
   );

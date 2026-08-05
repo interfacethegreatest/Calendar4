@@ -24,13 +24,23 @@ type DateTimeWidgetModalEndProps = {
   position: DateTimeModalPosition;
   modalRef: React.Ref<HTMLDivElement>;
   endDateTime: Date | null;
+
+  /*
+   * Changes the selected date to AliceBlue with black text.
+   * RightSidebarWidgetOne sets this to true when the end
+   * time is earlier than the start time.
+   */
+  highlightSelectedDate?: boolean;
+
   onClose: () => void;
 
   /*
    * Called after the user selects a date belonging to the
    * currently displayed month.
    */
-  onSelectDate?: (date: Date) => void;
+  onSelectDate?: (
+    date: Date
+  ) => void;
 
   children?: ReactNode;
 };
@@ -70,7 +80,9 @@ const abbreviatedMonthNames = [
   "Dec",
 ] as const;
 
-const getFirstDayOfMonth = (date: Date) => {
+const getFirstDayOfMonth = (
+  date: Date
+) => {
   return new Date(
     date.getFullYear(),
     date.getMonth(),
@@ -99,7 +111,8 @@ const isDateInMonth = (
   return (
     date.getFullYear() ===
       monthDate.getFullYear() &&
-    date.getMonth() === monthDate.getMonth()
+    date.getMonth() ===
+      monthDate.getMonth()
   );
 };
 
@@ -110,6 +123,7 @@ const DateTimeWidgetModalEnd: React.FC<
   position,
   modalRef,
   endDateTime,
+  highlightSelectedDate = false,
   onClose,
   onSelectDate,
   children,
@@ -119,50 +133,69 @@ const DateTimeWidgetModalEnd: React.FC<
    *
    * Month navigation does not change this value.
    */
-  const [selectedDateTime, setSelectedDateTime] =
-    useState<Date | null>(() => {
-      return endDateTime
-        ? new Date(endDateTime.getTime())
-        : null;
-    });
+  const [
+    selectedDateTime,
+    setSelectedDateTime,
+  ] = useState<Date | null>(() => {
+    return endDateTime
+      ? new Date(
+          endDateTime.getTime()
+        )
+      : null;
+  });
 
   /*
    * Controls which month is currently displayed.
    */
-  const [displayedMonth, setDisplayedMonth] =
-    useState<Date>(() => {
-      const initialDate =
-        endDateTime ?? new Date();
+  const [
+    displayedMonth,
+    setDisplayedMonth,
+  ] = useState<Date>(() => {
+    const initialDate =
+      endDateTime ?? new Date();
 
-      return getFirstDayOfMonth(initialDate);
-    });
+    return getFirstDayOfMonth(
+      initialDate
+    );
+  });
 
   /*
-   * Synchronises the calendar with the active sidebar date
-   * input whenever the modal opens for a different value.
+   * Synchronises the calendar with the active sidebar end
+   * date whenever that value changes.
    */
   useEffect(() => {
     if (!endDateTime) {
       return;
     }
 
-    const nextSelectedDateTime = new Date(
-      endDateTime.getTime()
+    const nextSelectedDateTime =
+      new Date(
+        endDateTime.getTime()
+      );
+
+    setSelectedDateTime(
+      nextSelectedDateTime
     );
 
-    setSelectedDateTime(nextSelectedDateTime);
-
     setDisplayedMonth(
-      getFirstDayOfMonth(nextSelectedDateTime)
+      getFirstDayOfMonth(
+        nextSelectedDateTime
+      )
     );
   }, [endDateTime]);
 
   /*
    * Produces a fixed six-row calendar grid.
    */
-  const { calendarDays, today } = useMemo(() => {
-    const year = displayedMonth.getFullYear();
-    const month = displayedMonth.getMonth();
+  const {
+    calendarDays,
+    today,
+  } = useMemo(() => {
+    const year =
+      displayedMonth.getFullYear();
+
+    const month =
+      displayedMonth.getMonth();
 
     const monthStart = new Date(
       year,
@@ -179,16 +212,23 @@ const DateTimeWidgetModalEnd: React.FC<
       1 - firstDayIndex
     );
 
-    const calendarDays = Array.from(
-      { length: 42 },
-      (_, dayIndex) => {
-        return new Date(
-          gridStart.getFullYear(),
-          gridStart.getMonth(),
-          gridStart.getDate() + dayIndex
-        );
-      }
-    );
+    const calendarDays =
+      Array.from(
+        {
+          length: 42,
+        },
+        (
+          _,
+          dayIndex
+        ) => {
+          return new Date(
+            gridStart.getFullYear(),
+            gridStart.getMonth(),
+            gridStart.getDate() +
+              dayIndex
+          );
+        }
+      );
 
     return {
       calendarDays,
@@ -202,13 +242,16 @@ const DateTimeWidgetModalEnd: React.FC<
     event.preventDefault();
     event.stopPropagation();
 
-    setDisplayedMonth((currentMonth) => {
-      return new Date(
-        currentMonth.getFullYear(),
-        currentMonth.getMonth() - 1,
-        1
-      );
-    });
+    setDisplayedMonth(
+      (currentMonth) => {
+        return new Date(
+          currentMonth.getFullYear(),
+          currentMonth.getMonth() -
+            1,
+          1
+        );
+      }
+    );
   };
 
   const onNext = (
@@ -217,74 +260,97 @@ const DateTimeWidgetModalEnd: React.FC<
     event.preventDefault();
     event.stopPropagation();
 
-    setDisplayedMonth((currentMonth) => {
-      return new Date(
-        currentMonth.getFullYear(),
-        currentMonth.getMonth() + 1,
-        1
-      );
-    });
+    setDisplayedMonth(
+      (currentMonth) => {
+        return new Date(
+          currentMonth.getFullYear(),
+          currentMonth.getMonth() +
+            1,
+          1
+        );
+      }
+    );
   };
 
-  const handleSelectDate = useCallback(
-    (date: Date) => {
-      const belongsToDisplayedMonth =
-        isDateInMonth(date, displayedMonth);
+  const handleSelectDate =
+    useCallback(
+      (
+        date: Date
+      ) => {
+        const belongsToDisplayedMonth =
+          isDateInMonth(
+            date,
+            displayedMonth
+          );
 
-      /*
-       * Previous-month and next-month calendar cells behave
-       * only as navigation controls.
-       *
-       * They do not update the sidebar and do not close the
-       * modal.
-       */
-      if (!belongsToDisplayedMonth) {
-        setDisplayedMonth(
-          getFirstDayOfMonth(date)
+        /*
+         * Previous-month and next-month calendar cells
+         * behave only as navigation controls.
+         *
+         * They do not update the sidebar and do not close
+         * the modal.
+         */
+        if (
+          !belongsToDisplayedMonth
+        ) {
+          setDisplayedMonth(
+            getFirstDayOfMonth(
+              date
+            )
+          );
+
+          return;
+        }
+
+        /*
+         * Preserve the time belonging to the active sidebar
+         * input while replacing its year, month and day.
+         */
+        const nextSelectedDate =
+          selectedDateTime
+            ? new Date(
+                selectedDateTime.getTime()
+              )
+            : endDateTime
+              ? new Date(
+                  endDateTime.getTime()
+                )
+              : new Date();
+
+        nextSelectedDate.setFullYear(
+          date.getFullYear(),
+          date.getMonth(),
+          date.getDate()
         );
 
-        return;
-      }
+        setSelectedDateTime(
+          nextSelectedDate
+        );
 
-      /*
-       * Preserve the time belonging to the active sidebar
-       * input while replacing its year, month and day.
-       */
-      const nextSelectedDate = selectedDateTime
-        ? new Date(selectedDateTime.getTime())
-        : endDateTime
-          ? new Date(endDateTime.getTime())
-          : new Date();
+        /*
+         * Update RightSidebarWidgetOne before closing.
+         */
+        onSelectDate?.(
+          new Date(
+            nextSelectedDate.getTime()
+          )
+        );
 
-      nextSelectedDate.setFullYear(
-        date.getFullYear(),
-        date.getMonth(),
-        date.getDate()
-      );
-
-      setSelectedDateTime(nextSelectedDate);
-
-      /*
-       * Update RightSidebarWidgetOne before closing.
-       */
-      onSelectDate?.(
-        new Date(nextSelectedDate.getTime())
-      );
-
-      onClose();
-    },
-    [
-      displayedMonth,
-      onClose,
-      onSelectDate,
-      selectedDateTime,
-      endDateTime,
-    ]
-  );
+        onClose();
+      },
+      [
+        displayedMonth,
+        endDateTime,
+        onClose,
+        onSelectDate,
+        selectedDateTime,
+      ]
+    );
 
   if (
     !isOpen ||
-    typeof document === "undefined"
+    typeof document ===
+      "undefined"
   ) {
     return null;
   }
@@ -323,13 +389,20 @@ const DateTimeWidgetModalEnd: React.FC<
       data-selected-date={
         selectedDateLabel
       }
+      data-end-time-before-start={
+        highlightSelectedDate
+          ? "true"
+          : "false"
+      }
     >
       <div
         className={
           styles.dateTimeWidgetModalHeader
         }
       >
-        <h5>Select End Date</h5>
+        <h5>
+          Select End Date
+        </h5>
 
         <button
           type="button"
@@ -352,7 +425,9 @@ const DateTimeWidgetModalEnd: React.FC<
         }
         aria-live="polite"
       >
-        <h5>{calendarTitle}</h5>
+        <h5>
+          {calendarTitle}
+        </h5>
 
         <div
           className={
@@ -368,7 +443,9 @@ const DateTimeWidgetModalEnd: React.FC<
             onClick={onPrev}
           >
             <MdOutlineChevronLeft
-              className={styles.arrow}
+              className={
+                styles.arrow
+              }
               size={19}
             />
           </button>
@@ -382,7 +459,9 @@ const DateTimeWidgetModalEnd: React.FC<
             onClick={onNext}
           >
             <MdOutlineChevronRight
-              className={styles.arrow}
+              className={
+                styles.arrow
+              }
               size={19}
             />
           </button>
@@ -390,9 +469,13 @@ const DateTimeWidgetModalEnd: React.FC<
       </div>
 
       <div
-        className={styles.calendar}
+        className={
+          styles.calendar
+        }
         role="grid"
-        aria-label={calendarTitle}
+        aria-label={
+          calendarTitle
+        }
       >
         <div
           className={
@@ -401,7 +484,10 @@ const DateTimeWidgetModalEnd: React.FC<
           role="row"
         >
           {DAY_NAMES.map(
-            (dayName, index) => (
+            (
+              dayName,
+              index
+            ) => (
               <div
                 key={`${dayName}-${index}`}
                 className={
@@ -409,7 +495,9 @@ const DateTimeWidgetModalEnd: React.FC<
                 }
                 role="columnheader"
                 aria-label={
-                  FULL_DAY_NAMES[index]
+                  FULL_DAY_NAMES[
+                    index
+                  ]
                 }
               >
                 {dayName}
@@ -419,11 +507,16 @@ const DateTimeWidgetModalEnd: React.FC<
         </div>
 
         <div
-          className={styles.calendarDays}
+          className={
+            styles.calendarDays
+          }
           role="rowgroup"
         >
           {calendarDays.map(
-            (date, index) => {
+            (
+              date,
+              index
+            ) => {
               const isInDisplayedMonth =
                 isDateInMonth(
                   date,
@@ -431,37 +524,50 @@ const DateTimeWidgetModalEnd: React.FC<
                 );
 
               const dateIsToday =
-                isSameDay(date, today);
+                isSameDay(
+                  date,
+                  today
+                );
 
               const dateIsSelected =
-                selectedDateTime !== null &&
+                selectedDateTime !==
+                  null &&
                 isSameDay(
                   date,
                   selectedDateTime
                 );
 
-              const dayButtonClasses = [
-                styles.calendarDayButton,
+              const selectedDateNeedsHighlight =
+                dateIsSelected &&
+                highlightSelectedDate;
 
-                !isInDisplayedMonth
-                  ? styles.calendarDayOutsideMonth
-                  : "",
+              const dayButtonClasses =
+                [
+                  styles.calendarDayButton,
 
-                dateIsSelected
-                  ? styles.calendarDaySelected
-                  : "",
+                  !isInDisplayedMonth
+                    ? styles.calendarDayOutsideMonth
+                    : "",
 
-                dateIsToday
-                  ? styles.calendarDayToday
-                  : "",
+                  dateIsSelected
+                    ? styles.calendarDaySelected
+                    : "",
 
-                dateIsToday &&
-                dateIsSelected
-                  ? styles.calendarDayTodaySelected
-                  : "",
-              ]
-                .filter(Boolean)
-                .join(" ");
+                  selectedDateNeedsHighlight
+                    ? styles.calendarDaySelectedBeforeStart
+                    : "",
+
+                  dateIsToday
+                    ? styles.calendarDayToday
+                    : "",
+
+                  dateIsToday &&
+                  dateIsSelected
+                    ? styles.calendarDayTodaySelected
+                    : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ");
 
               return (
                 <button
@@ -470,16 +576,21 @@ const DateTimeWidgetModalEnd: React.FC<
                   className={
                     dayButtonClasses
                   }
-                  onClick={(event) => {
+                  onClick={(
+                    event
+                  ) => {
                     event.preventDefault();
                     event.stopPropagation();
 
-                    handleSelectDate(date);
+                    handleSelectDate(
+                      date
+                    );
                   }}
                   aria-label={date.toLocaleDateString(
                     "en-GB",
                     {
-                      weekday: "long",
+                      weekday:
+                        "long",
                       day: "numeric",
                       month: "long",
                       year: "numeric",

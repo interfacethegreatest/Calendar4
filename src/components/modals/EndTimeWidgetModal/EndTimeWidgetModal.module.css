@@ -1,0 +1,98 @@
+.timeModal {
+  width: 88px;
+  height: 211px;
+
+  position: fixed;
+  z-index: 70;
+
+  overflow: hidden;
+
+  background: rgb(42, 44, 58);
+  border: 1px solid rgba(240, 248, 255, 0.1);
+  border-radius: 5px;
+
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.025);
+
+  outline: none;
+}
+
+.timeList {
+  width: 100%;
+  height: 100%;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+
+  scrollbar-width: thin;
+  scrollbar-color:
+    rgba(68, 71, 88, 0.96)
+    transparent;
+}
+
+.timeOption {
+  width: 100%;
+  height: 30px;
+  min-height: 30px;
+
+  display: flex;
+  align-items: center;
+
+  padding: 0 8px;
+
+  color: rgba(232, 233, 239, 0.9);
+  background: transparent;
+  border: 0;
+
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 350;
+  line-height: 1;
+  text-align: left;
+  white-space: nowrap;
+
+  cursor: pointer;
+  outline: none;
+
+  transition:
+    background-color 110ms ease,
+    color 110ms ease;
+}
+
+.timeOption:hover,
+.timeOption:focus-visible {
+  color: rgb(248, 248, 251);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.selectedTimeOption {
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.timeList::-webkit-scrollbar {
+  width: 6px;
+}
+
+.timeList::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.timeList::-webkit-scrollbar-thumb {
+  min-height: 28px;
+
+  background: rgba(68, 71, 88, 0.96);
+  border: 1px solid rgb(42, 44, 58);
+  border-radius: 999px;
+}
+
+.timeList::-webkit-scrollbar-thumb:hover {
+  background: rgba(82, 85, 103, 0.98);
+}
+
+.timeOption.selectedBeforeStartTimeOption {
+  background-color: aliceblue;
+  color: #000;
+}

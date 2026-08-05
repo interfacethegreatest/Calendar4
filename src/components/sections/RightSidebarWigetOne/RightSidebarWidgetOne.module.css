@@ -39,6 +39,8 @@
   outline: none;
 
   color: rgba(240, 248, 255, 0.86);
+  -webkit-text-fill-color: currentColor;
+
   font-size: 0.87rem;
   font-weight: 450;
   font-family: inherit;
@@ -255,8 +257,8 @@
 }
 
 /*
- * While a date modal is open, controls in this widget become
- * dismissal targets instead of clickable controls.
+ * While a schedule modal is open, other controls in the widget
+ * behave as dismissal targets.
  */
 .rightSidebarWidgetModalOpen,
 .rightSidebarWidgetModalOpen * {
@@ -264,10 +266,14 @@
 }
 
 /*
- * The input that owns the currently open modal remains visibly
- * editable.
+ * Inputs that own an open modal remain visibly editable.
+ * The end-time warning input also keeps its text cursor even
+ * while another schedule modal is open.
  */
-.rightSidebarWidgetModalOpen .widgetActiveDateInput {
+.rightSidebarWidgetModalOpen .widgetActiveDateInput,
+.rightSidebarWidgetModalOpen .widgetActiveTimeInput,
+.rightSidebarWidgetModalOpen
+  .widgetTimeButton.widgetEndBeforeStart:not(:disabled) {
   cursor: text !important;
 }
 
@@ -276,4 +282,41 @@
   box-shadow:
     inset 0 0 0 1px rgba(116, 151, 255, 0.28),
     0 0 0 1px rgba(116, 151, 255, 0.14);
+}
+
+/*
+ * Warning state: the end time is earlier than the start time.
+ * These styles change only presentation and do not disable or
+ * block editing of either input.
+ */
+.widgetDateButton.widgetEndBeforeStart,
+.widgetTimeButton.widgetEndBeforeStart {
+  background-color: aliceblue;
+  color: #000;
+  -webkit-text-fill-color: #000;
+  caret-color: #000;
+}
+
+.widgetTimeButton.widgetEndBeforeStart:not(:disabled) {
+  cursor: text;
+  user-select: text;
+}
+
+.widgetDateButton.widgetEndBeforeStart:hover,
+.widgetDateButton.widgetEndBeforeStart:focus,
+.widgetDateButton.widgetEndBeforeStart:focus-visible,
+.widgetTimeButton.widgetEndBeforeStart:hover,
+.widgetTimeButton.widgetEndBeforeStart:focus,
+.widgetTimeButton.widgetEndBeforeStart:focus-visible {
+  background-color: aliceblue;
+  color: #000;
+  -webkit-text-fill-color: #000;
+  caret-color: #000;
+}
+
+.widgetDateButton.widgetEndBeforeStart::selection,
+.widgetTimeButton.widgetEndBeforeStart::selection {
+  background-color: rgba(0, 0, 0, 0.18);
+  color: #000;
+  -webkit-text-fill-color: #000;
 }

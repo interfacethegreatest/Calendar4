@@ -11,6 +11,9 @@ import DateTimeWidgetModal from "@/components/modals/DateTimeWidgetModal/DateTim
 import DateTimeWidgetModalEnd from "@/components/modals/DateTimeWidgetModalEnd/DateTimeWidgetModalEnd";
 import StartTimeWidgetModal from "@/components/modals/StartTimeWidgetModal/StartTimeWidgetModal";
 import EndTimeWidgetModal from "@/components/modals/EndTimeWidgetModal/EndTimeWidgetModal";
+import EventRepeatModal, {
+  type EventRepeatOption,
+} from "@/components/modals/EventRepeatModal/EventRepeatModal";
 import styles from "./RightSidebarWidgetOne.module.css";
 
 type DateButtonId =
@@ -56,6 +59,25 @@ const TIME_MODAL_WIDTH = 88;
 const TIME_MODAL_HEIGHT = 211;
 const TIME_MODAL_GAP = 4;
 const TIME_MODAL_VIEWPORT_PADDING = 8;
+
+const REPEAT_MODAL_WIDTH = 342;
+const REPEAT_MODAL_HEIGHT = 300;
+const REPEAT_MODAL_GAP = 4;
+const REPEAT_MODAL_VIEWPORT_PADDING = 8;
+
+/*
+ * Position tuning for the repeat modal.
+ *
+ * Horizontal offset:
+ *   negative = farther left
+ *   positive = farther right
+ *
+ * Vertical offset:
+ *   negative = higher
+ *   positive = lower
+ */
+const REPEAT_MODAL_HORIZONTAL_OFFSET = -12;
+const REPEAT_MODAL_VERTICAL_OFFSET = 265;
 
 const TIME_BUTTON_REVEAL_MS = 260;
 const SUPPRESSED_CLICK_RESET_MS = 500;
@@ -338,6 +360,18 @@ const RightSidebarWidgetOne: React.FC<
   const [allDay, setAllDay] =
     useState(false);
 
+  const [
+    selectedRepeat,
+    setSelectedRepeat,
+  ] = useState<EventRepeatOption>(
+    "Does not repeat"
+  );
+
+  const [
+    repeatModalOpen,
+    setRepeatModalOpen,
+  ] = useState(false);
+
   /*
    * Mirrors the All day state synchronously so a blur event
    * cannot restore a time value after the toggle clears it.
@@ -389,6 +423,14 @@ const RightSidebarWidgetOne: React.FC<
     left: 0,
   });
 
+  const [
+    repeatModalPosition,
+    setRepeatModalPosition,
+  ] = useState<ModalPosition>({
+    top: 0,
+    left: 0,
+  });
+
   const scheduleModalOpen =
     activeScheduleModal !== null;
 
@@ -411,6 +453,11 @@ const RightSidebarWidgetOne: React.FC<
 
   const widgetRef =
     useRef<HTMLDivElement | null>(
+      null
+    );
+
+  const repeatButtonRef =
+    useRef<HTMLButtonElement | null>(
       null
     );
 
@@ -673,10 +720,153 @@ const RightSidebarWidgetOne: React.FC<
       []
     );
 
+  /*
+   * The repeat modal uses viewport coordinates because the
+   * modal itself is portalled to document.body.
+   *
+   * Preferred position:
+   * - immediately to the left of this sidebar widget;
+   * - bottom edge aligned with the "Does not repeat" button.
+   *
+   * If that position would leave the viewport, the modal is
+   * clamped into view. On very narrow layouts it can fall back
+   * to the right side of the widget when there is more room.
+   */
+  const updateRepeatModalPosition =
+    useCallback(() => {
+      const buttonRect =
+        repeatButtonRef.current?.getBoundingClientRect();
+
+      const widgetRect =
+        widgetRef.current?.getBoundingClientRect();
+
+      if (!buttonRect || !widgetRect) {
+        return;
+      }
+
+      const viewportWidth =
+        window.innerWidth;
+
+      const viewportHeight =
+        window.innerHeight;
+
+      const availableModalWidth = Math.max(
+        0,
+        viewportWidth -
+          REPEAT_MODAL_VIEWPORT_PADDING * 2
+      );
+
+      const availableModalHeight = Math.max(
+        0,
+        viewportHeight -
+          REPEAT_MODAL_VIEWPORT_PADDING * 2
+      );
+
+      const modalWidth = Math.min(
+        REPEAT_MODAL_WIDTH,
+        availableModalWidth
+      );
+
+      const modalHeight = Math.min(
+        REPEAT_MODAL_HEIGHT,
+        availableModalHeight
+      );
+
+      const preferredLeft =
+        widgetRect.left -
+        modalWidth -
+        REPEAT_MODAL_GAP +
+        REPEAT_MODAL_HORIZONTAL_OFFSET;
+
+      const rightSideLeft =
+        widgetRect.right +
+        REPEAT_MODAL_GAP +
+        REPEAT_MODAL_HORIZONTAL_OFFSET;
+
+      const canFitOnLeft =
+        preferredLeft >=
+        REPEAT_MODAL_VIEWPORT_PADDING;
+
+      const canFitOnRight =
+        rightSideLeft + modalWidth <=
+        viewportWidth -
+          REPEAT_MODAL_VIEWPORT_PADDING;
+
+      let nextLeft = preferredLeft;
+
+      if (!canFitOnLeft && canFitOnRight) {
+        nextLeft = rightSideLeft;
+      }
+
+      const maximumLeft = Math.max(
+        REPEAT_MODAL_VIEWPORT_PADDING,
+        viewportWidth -
+          modalWidth -
+          REPEAT_MODAL_VIEWPORT_PADDING
+      );
+
+      const left = Math.min(
+        Math.max(
+          nextLeft,
+          REPEAT_MODAL_VIEWPORT_PADDING
+        ),
+        maximumLeft
+      );
+
+      const preferredTop =
+        buttonRect.bottom -
+        modalHeight +
+        REPEAT_MODAL_VERTICAL_OFFSET;
+
+      const maximumTop = Math.max(
+        REPEAT_MODAL_VIEWPORT_PADDING,
+        viewportHeight -
+          modalHeight -
+          REPEAT_MODAL_VIEWPORT_PADDING
+      );
+
+      const top = Math.min(
+        Math.max(
+          preferredTop,
+          REPEAT_MODAL_VIEWPORT_PADDING
+        ),
+        maximumTop
+      );
+
+      setRepeatModalPosition({
+        top,
+        left,
+      });
+    }, []);
+
   const closeScheduleModal =
     useCallback(() => {
       setActiveScheduleModal(null);
     }, []);
+
+  const closeRepeatModal =
+    useCallback(() => {
+      setRepeatModalOpen(false);
+    }, []);
+
+  const openRepeatModal =
+    useCallback(() => {
+      closeScheduleModal();
+      updateRepeatModalPosition();
+      setRepeatModalOpen(true);
+    }, [
+      closeScheduleModal,
+      updateRepeatModalPosition,
+    ]);
+
+  const handleRepeatSelect =
+    useCallback(
+      (repeatValue: EventRepeatOption) => {
+        setSelectedRepeat(repeatValue);
+        setRepeatModalOpen(false);
+      },
+      []
+    );
 
   const openScheduleModal =
     useCallback(
@@ -1047,6 +1237,7 @@ const RightSidebarWidgetOne: React.FC<
           false;
 
         closeScheduleModal();
+        closeRepeatModal();
 
         if (
           timeButtonsRevealTimeoutRef.current
@@ -1101,6 +1292,7 @@ const RightSidebarWidgetOne: React.FC<
       },
       [
         allDay,
+        closeRepeatModal,
         closeScheduleModal,
         triggerTimeButtonsReveal,
       ]
@@ -1415,6 +1607,44 @@ const RightSidebarWidgetOne: React.FC<
   }, [
     closeScheduleModal,
     scheduleModalOpen,
+  ]);
+
+  useEffect(() => {
+    if (!repeatModalOpen) {
+      return;
+    }
+
+    const handleRepeatWindowChange =
+      () => {
+        updateRepeatModalPosition();
+      };
+
+    window.addEventListener(
+      "resize",
+      handleRepeatWindowChange
+    );
+
+    window.addEventListener(
+      "scroll",
+      handleRepeatWindowChange,
+      true
+    );
+
+    return () => {
+      window.removeEventListener(
+        "resize",
+        handleRepeatWindowChange
+      );
+
+      window.removeEventListener(
+        "scroll",
+        handleRepeatWindowChange,
+        true
+      );
+    };
+  }, [
+    repeatModalOpen,
+    updateRepeatModalPosition,
   ]);
 
   useEffect(() => {
@@ -1774,14 +2004,18 @@ const RightSidebarWidgetOne: React.FC<
           />
 
           <button
+            ref={repeatButtonRef}
             type="button"
             className={`${
               styles.widgetFooterButton
             } ${
               styles.widgetFooterRepeat
             }`}
+            aria-haspopup="dialog"
+            aria-expanded={repeatModalOpen}
+            onClick={openRepeatModal}
           >
-            Does not repeat
+            {selectedRepeat}
           </button>
 
           <button
@@ -1914,6 +2148,14 @@ const RightSidebarWidgetOne: React.FC<
         onClose={
           closeScheduleModal
         }
+      />
+
+      <EventRepeatModal
+        isOpen={repeatModalOpen}
+        position={repeatModalPosition}
+        value={selectedRepeat}
+        onClose={closeRepeatModal}
+        onSelect={handleRepeatSelect}
       />
     </>
   );

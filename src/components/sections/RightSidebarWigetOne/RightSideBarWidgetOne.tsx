@@ -434,6 +434,16 @@ const RightSidebarWidgetOne: React.FC<
   const scheduleModalOpen =
     activeScheduleModal !== null;
 
+  /*
+   * Preserve the compact three-row widget for All day,
+   * "Does not repeat", and "Custom". A standard repeat option
+   * expands to four rows only while All day is off.
+   */
+  const repeatLayoutExpanded =
+    !allDay &&
+    selectedRepeat !== "Does not repeat" &&
+    selectedRepeat !== "Custom";
+
   const lastValidScheduleInputValuesRef =
     useRef<ScheduleInputValues>(
       initialScheduleInputValues
@@ -1707,6 +1717,10 @@ const RightSidebarWidgetOne: React.FC<
         className={`${
           styles.rightSidebarWidgetOne
         } ${
+          repeatLayoutExpanded
+            ? styles.rightSidebarWidgetRepeatExpanded
+            : ""
+        } ${
           scheduleModalOpen
             ? styles.rightSidebarWidgetModalOpen
             : ""
@@ -1719,9 +1733,13 @@ const RightSidebarWidgetOne: React.FC<
         }
       >
         <div
-          className={
+          className={`${
             styles.widgetScheduleGrid
-          }
+          } ${
+            repeatLayoutExpanded
+              ? styles.widgetScheduleGridRepeatExpanded
+              : ""
+          }`}
         >
           <input
             ref={setScheduleInputRef(
@@ -2036,23 +2054,25 @@ const RightSidebarWidgetOne: React.FC<
             Time zone
           </button>
 
-          <button
-            type="button"
-            disabled={allDay}
-            aria-hidden={allDay}
-            tabIndex={allDay ? -1 : 0}
-            className={`${
-              styles.widgetFooterButton
-            } ${
-              styles.widgetFooterBuffer
-            } ${
-              allDay
-                ? styles.widgetHiddenWhenAllDay
-                : ""
-            }`}
-          >
-            Add a buffer
-          </button>
+          {!repeatLayoutExpanded && (
+            <button
+              type="button"
+              disabled={allDay}
+              aria-hidden={allDay}
+              tabIndex={allDay ? -1 : 0}
+              className={`${
+                styles.widgetFooterButton
+              } ${
+                styles.widgetFooterBuffer
+              } ${
+                allDay
+                  ? styles.widgetHiddenWhenAllDay
+                  : ""
+              }`}
+            >
+              Add a buffer
+            </button>
+          )}
         </div>
       </div>
 

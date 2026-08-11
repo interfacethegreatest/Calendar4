@@ -16,6 +16,16 @@
   padding: 16px 14px 12px 14px;
 
   overflow: hidden;
+
+  transition: height 220ms ease;
+}
+
+/*
+ * Expanded repeat layout.
+ * "Does not repeat", "Custom", and All day use the compact 115px height.
+ */
+.rightSidebarWidgetRepeatExpanded {
+  height: 143px;
 }
 
 .widgetScheduleGrid {
@@ -30,6 +40,19 @@
   align-items: center;
 
   box-sizing: border-box;
+}
+
+/*
+ * Four equal horizontal rows when a non-default, non-custom
+ * repeat option is selected:
+ *
+ * 1. Start date / time / All day
+ * 2. End date / time
+ * 3. Selected repeat title
+ * 4. Time zone
+ */
+.widgetScheduleGridRepeatExpanded {
+  grid-template-rows: repeat(4, minmax(0, 1fr));
 }
 
 .widgetDateButton,
@@ -254,6 +277,72 @@
   grid-row: 3 / 4;
 
   transform: translateX(-8px);
+}
+
+/*
+ * Expanded four-line positioning.
+ *
+ * The first and second date/time rows are separated slightly more
+ * than in the default three-line layout.
+ */
+.widgetScheduleGridRepeatExpanded .widgetTopRowItem {
+  --widget-row-y: -4px;
+}
+
+.widgetScheduleGridRepeatExpanded .widgetBottomRowItem {
+  --widget-row-y: 4px;
+}
+
+/*
+ * Keep the All day controls aligned with the first row
+ * after moving that row upward.
+ */
+.widgetScheduleGridRepeatExpanded .widgetAllDayToggle {
+  transform: translate(5px, -4px);
+}
+
+.widgetScheduleGridRepeatExpanded .widgetAllDayText {
+  transform: translateY(-4px);
+}
+
+/*
+ * Third line: selected repeat value.
+ *
+ * Push it down slightly to increase the space between
+ * the second and third lines.
+ */
+.widgetScheduleGridRepeatExpanded .widgetFooterRepeat {
+  grid-column: 1 / -1;
+  grid-row: 3 / 4;
+
+  width: 100%;
+
+  align-self: center;
+  justify-self: stretch;
+
+  text-align: left;
+
+  transform: translateY(5px);
+}
+
+/*
+ * Fourth / bottom line: Time zone.
+ *
+ * Push it slightly farther down to reduce the empty
+ * space beneath the final line.
+ */
+.widgetScheduleGridRepeatExpanded .widgetFooterZone {
+  grid-column: 1 / -1;
+  grid-row: 4 / 5;
+
+  width: 100%;
+
+  align-self: center;
+  justify-self: stretch;
+
+  text-align: left;
+
+  transform: translateY(7px);
 }
 
 /*

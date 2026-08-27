@@ -1,7 +1,6 @@
 .repeatModalLayer {
   /*
    * Component variables.
-   * Override these from a parent/theme if required.
    */
   --repeat-modal-width: 342px;
   --repeat-modal-height: 300px;
@@ -10,10 +9,13 @@
 
   --repeat-modal-background:
     rgba(35, 37, 49, 0.94);
+
   --repeat-modal-inset-overlay:
     rgba(35, 37, 49, 0.08);
+
   --repeat-modal-border:
     rgba(240, 248, 255, 0.16);
+
   --repeat-modal-shadow:
     0 18px 45px rgba(0, 0, 0, 0.35);
 
@@ -24,16 +26,21 @@
 
   --repeat-modal-selected-background:
     #2d8cf0;
+
   --repeat-modal-selected-hover-background:
     #3796f8;
-  --repeat-modal-selected-text: #ffffff;
+
+  --repeat-modal-selected-text:
+    #ffffff;
 
   --repeat-modal-option-hover-background:
     rgba(255, 255, 255, 0.08);
+
   --repeat-modal-option-hover-text:
     #ffffff;
 
-  --repeat-modal-focus-ring: #7bb8ff;
+  --repeat-modal-focus-ring:
+    #7bb8ff;
 
   position: fixed;
   inset: 0;
@@ -42,20 +49,17 @@
   isolation: isolate;
   pointer-events: auto;
 
-  /*
-   * The screenshot does not show a dark page overlay.
-   * This transparent layer exists only to support
-   * outside-click closing.
-   */
   background: transparent;
 }
 
 .repeatModal {
   position: fixed;
+
   top: var(--repeat-modal-top);
   left: var(--repeat-modal-left);
 
   pointer-events: auto;
+
   transform-origin: top right;
 
   width: min(
@@ -71,15 +75,13 @@
   max-height: calc(100vh - 16px);
 
   box-sizing: border-box;
+
   overflow-y: auto;
+
   overscroll-behavior: contain;
 
   padding: 18px 20px 20px;
 
-  /*
-   * Mirrors the background treatment used by the
-   * DateTimeWidgetModal supplied with the project.
-   */
   background-color:
     var(--repeat-modal-background);
 
@@ -88,6 +90,7 @@
 
   border:
     1px solid var(--repeat-modal-border);
+
   border-radius: 6px;
 
   box-shadow:
@@ -106,13 +109,29 @@
 
   animation:
     repeatModalIn 140ms ease-out;
+
+  transition:
+    height 180ms ease;
+}
+
+/*
+ * Custom mode is exactly 45px taller
+ * than the standard 300px modal.
+ */
+.repeatModalCustom {
+  height: min(
+    calc(var(--repeat-modal-height) + 45px),
+    calc(100vh - 16px)
+  );
 }
 
 .repeatModalHeader {
   min-height: 25px;
 
   display: flex;
+
   align-items: center;
+
   justify-content: space-between;
 
   margin-bottom: 10px;
@@ -135,20 +154,25 @@
   flex: 0 0 24px;
 
   display: inline-flex;
+
   align-items: center;
   justify-content: center;
 
   margin: -2px -5px 0 8px;
+
   padding: 0;
 
   border: 0;
   border-radius: 4px;
+
   outline: 0;
 
   background: transparent;
+
   color: var(--repeat-modal-close);
 
   font: inherit;
+
   font-size: 25px;
   font-weight: 300;
   line-height: 1;
@@ -162,12 +186,14 @@
 
 .repeatModalClose span {
   display: block;
+
   transform: translateY(-1px);
 }
 
 .repeatModalClose:hover {
   color:
     var(--repeat-modal-close-hover);
+
   background:
     var(
       --repeat-modal-option-hover-background
@@ -178,12 +204,19 @@
   outline:
     2px solid
       var(--repeat-modal-focus-ring);
+
   outline-offset: 1px;
 }
 
+/* -------------------------------------------------- */
+/* Standard repeat options                            */
+/* -------------------------------------------------- */
+
 .repeatModalOptions {
   display: flex;
+
   flex-direction: column;
+
   gap: 2px;
 }
 
@@ -192,24 +225,31 @@
   height: 30px;
 
   display: flex;
+
   align-items: center;
 
   box-sizing: border-box;
 
   margin: 0;
+
   padding: 0 6px;
 
   border: 0;
+
   border-radius: 5px;
+
   outline: 0;
 
   background: transparent;
+
   color: var(--repeat-modal-text);
 
   font: inherit;
+
   font-size: 14px;
   font-weight: 400;
   line-height: 30px;
+
   text-align: left;
 
   cursor: pointer;
@@ -226,8 +266,11 @@
     var(
       --repeat-modal-option-hover-background
     );
+
   color:
-    var(--repeat-modal-option-hover-text);
+    var(
+      --repeat-modal-option-hover-text
+    );
 }
 
 .repeatOptionSelected {
@@ -235,8 +278,11 @@
     var(
       --repeat-modal-selected-background
     );
+
   color:
-    var(--repeat-modal-selected-text);
+    var(
+      --repeat-modal-selected-text
+    );
 }
 
 .repeatOptionSelected:hover {
@@ -250,28 +296,270 @@
   outline:
     2px solid
       var(--repeat-modal-focus-ring);
+
   outline-offset: -2px;
 }
+
+/* -------------------------------------------------- */
+/* Custom repeat panel                                */
+/* -------------------------------------------------- */
+
+.customRepeatPanel {
+  width: 100%;
+
+  box-sizing: border-box;
+
+  /*
+   * Allows the custom row to grow horizontally
+   * as more controls are added in the future.
+   */
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/*
+ * Main horizontal row.
+ *
+ * All future custom-repeat widgets can simply be
+ * added as additional children of this row.
+ */
+.customRepeatRow {
+  display: flex;
+
+  flex-direction: row;
+
+  align-items: center;
+
+  justify-content: flex-start;
+
+  gap: 12px;
+
+  /*
+   * min-width keeps today's row filling the modal.
+   *
+   * width: max-content means the row can naturally
+   * extend rightward as more widgets are added.
+   */
+  min-width: 100%;
+  width: max-content;
+
+  min-height: 36px;
+
+  box-sizing: border-box;
+
+  white-space: nowrap;
+}
+
+/*
+ * First widget group:
+ *
+ * Repeat every [ 1 ▲/▼ ]
+ */
+.repeatEveryGroup {
+  display: flex;
+
+  align-items: center;
+
+  gap: 10px;
+
+  flex: 0 0 auto;
+}
+
+.repeatEveryLabel {
+  flex: 0 0 auto;
+
+  color:
+    rgba(240, 248, 255, 0.82);
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+  line-height: 34px;
+
+  white-space: nowrap;
+}
+
+/* -------------------------------------------------- */
+/* Number incrementor                                 */
+/* -------------------------------------------------- */
+
+.repeatNumberControl {
+  width: 70px;
+  height: 34px;
+
+  display: flex;
+
+  align-items: stretch;
+
+  flex: 0 0 70px;
+
+  box-sizing: border-box;
+
+  overflow: hidden;
+
+  border:
+    1px solid
+      rgba(240, 248, 255, 0.08);
+
+  border-radius: 6px;
+
+  background:
+    rgba(83, 87, 108, 0.72);
+}
+
+.repeatNumberValue {
+  flex: 1;
+
+  min-width: 42px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  color: aliceblue;
+
+  font-size: 14px;
+
+  font-weight: 500;
+
+  line-height: 1;
+
+  user-select: none;
+}
+
+.repeatNumberButtons {
+  width: 27px;
+
+  display: flex;
+
+  flex-direction: column;
+
+  border-left:
+    1px solid
+      rgba(240, 248, 255, 0.08);
+}
+
+.repeatNumberButton {
+  position: relative;
+
+  flex: 1;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  margin: 0;
+
+  padding: 0;
+
+  border: 0;
+
+  outline: 0;
+
+  background:
+    rgba(255, 255, 255, 0.02);
+
+  color: aliceblue;
+
+  cursor: pointer;
+
+  transition:
+    background-color 100ms ease,
+    opacity 100ms ease;
+}
+
+.repeatNumberButton:first-child {
+  border-bottom:
+    1px solid
+      rgba(240, 248, 255, 0.08);
+}
+
+.repeatNumberButton:hover:not(:disabled) {
+  background:
+    rgba(255, 255, 255, 0.08);
+}
+
+.repeatNumberButton:focus-visible {
+  outline:
+    2px solid
+      var(--repeat-modal-focus-ring);
+
+  outline-offset: -2px;
+}
+
+.repeatNumberButton:disabled {
+  opacity: 0.3;
+
+  cursor: default;
+}
+
+/* -------------------------------------------------- */
+/* Incrementor arrows                                 */
+/* -------------------------------------------------- */
+
+.repeatNumberArrowUp,
+.repeatNumberArrowDown {
+  width: 0;
+  height: 0;
+
+  border-left:
+    3.5px solid transparent;
+
+  border-right:
+    3.5px solid transparent;
+}
+
+.repeatNumberArrowUp {
+  border-bottom:
+    4px solid
+      rgba(240, 248, 255, 0.72);
+}
+
+.repeatNumberArrowDown {
+  border-top:
+    4px solid
+      rgba(240, 248, 255, 0.72);
+}
+
+/* -------------------------------------------------- */
+/* Modal animation                                    */
+/* -------------------------------------------------- */
 
 @keyframes repeatModalIn {
   from {
     opacity: 0;
-    transform: translateY(-4px) scale(0.99);
+
+    transform:
+      translateY(-4px)
+      scale(0.99);
   }
 
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+
+    transform:
+      translateY(0)
+      scale(1);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (
+  prefers-reduced-motion: reduce
+) {
   .repeatModal {
     animation: none;
+
+    transition: none;
   }
 
   .repeatModalClose,
-  .repeatOption {
+  .repeatOption,
+  .repeatNumberButton {
     transition: none;
   }
 }

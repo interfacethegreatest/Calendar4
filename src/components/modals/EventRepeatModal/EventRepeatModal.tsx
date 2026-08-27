@@ -46,7 +46,119 @@ const repeatOptions: EventRepeatOption[] = [
   "Custom",
 ];
 
-const DEFAULT_REPEAT: EventRepeatOption = "Does not repeat";
+const DEFAULT_REPEAT: EventRepeatOption =
+  "Does not repeat";
+
+/*
+ * Custom repeat content.
+ *
+ * The custom controls are placed inside a horizontal row.
+ * Additional widgets can be added to the right of the
+ * repeat incrementor later.
+ */
+function CustomRepeatPanel() {
+  const [repeatInterval, setRepeatInterval] =
+    useState(1);
+
+  const incrementRepeatInterval = () => {
+    setRepeatInterval((current) => current + 1);
+  };
+
+  const decrementRepeatInterval = () => {
+    setRepeatInterval((current) =>
+      Math.max(1, current - 1)
+    );
+  };
+
+  return (
+    <div
+      className={styles.customRepeatPanel}
+      aria-label="Custom repeat settings"
+    >
+      <div className={styles.customRepeatRow}>
+        {/*
+         * First widget group.
+         *
+         * Future widgets can be inserted directly
+         * underneath this group inside customRepeatRow.
+         */}
+        <div className={styles.repeatEveryGroup}>
+          <span
+            className={styles.repeatEveryLabel}
+          >
+            Repeat every
+          </span>
+
+          <div
+            className={styles.repeatNumberControl}
+            role="spinbutton"
+            aria-label="Repeat interval"
+            aria-valuemin={1}
+            aria-valuenow={repeatInterval}
+          >
+            <div
+              className={styles.repeatNumberValue}
+              aria-live="polite"
+            >
+              {repeatInterval}
+            </div>
+
+            <div
+              className={styles.repeatNumberButtons}
+            >
+              <button
+                type="button"
+                className={
+                  styles.repeatNumberButton
+                }
+                onClick={
+                  incrementRepeatInterval
+                }
+                aria-label="Increase repeat interval"
+              >
+                <span
+                  className={
+                    styles.repeatNumberArrowUp
+                  }
+                  aria-hidden="true"
+                />
+              </button>
+
+              <button
+                type="button"
+                className={
+                  styles.repeatNumberButton
+                }
+                onClick={
+                  decrementRepeatInterval
+                }
+                disabled={repeatInterval === 1}
+                aria-label="Decrease repeat interval"
+              >
+                <span
+                  className={
+                    styles.repeatNumberArrowDown
+                  }
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/*
+         * Add future widgets here.
+         *
+         * Example:
+         *
+         * <div className={styles.customRepeatWidget}>
+         *   ...
+         * </div>
+         */}
+      </div>
+    </div>
+  );
+}
 
 export default function EventRepeatModal({
   isOpen,
@@ -63,6 +175,13 @@ export default function EventRepeatModal({
     );
 
   /*
+   * Determines whether the normal repeat options
+   * or the custom repeat panel is displayed.
+   */
+  const [isCustomMode, setIsCustomMode] =
+    useState(false);
+
+  /*
    * Keep the visual selection in sync when the parent
    * controls the current repeat value.
    */
@@ -71,6 +190,18 @@ export default function EventRepeatModal({
       setSelected(value);
     }
   }, [value]);
+
+  /*
+   * Reset custom mode whenever the modal closes.
+   *
+   * Reopening the modal shows the normal
+   * repeat options again.
+   */
+  useEffect(() => {
+    if (!isOpen) {
+      setIsCustomMode(false);
+    }
+  }, [isOpen]);
 
   /*
    * Escape closes the modal without changing the
@@ -117,15 +248,27 @@ export default function EventRepeatModal({
   const handleSelect = (
     option: EventRepeatOption
   ) => {
+    /*
+     * Custom switches to the custom controls
+     * without passing "Custom" to the parent.
+     */
+    if (option === "Custom") {
+      setSelected(option);
+      setIsCustomMode(true);
+      return;
+    }
+
+    /*
+     * Normal options continue to update
+     * the parent normally.
+     */
     setSelected(option);
     onSelect?.(option);
   };
 
   /*
-   * Rendering through document.body is intentional.
-   * It keeps position: fixed relative to the viewport even
-   * if the sidebar has overflow, transforms, or its own
-   * stacking context.
+   * Rendering through document.body keeps
+   * position: fixed relative to the viewport.
    */
   if (typeof document === "undefined") {
     return null;
@@ -138,7 +281,11 @@ export default function EventRepeatModal({
       role="presentation"
     >
       <div
-        className={styles.repeatModal}
+        className={`${styles.repeatModal} ${
+          isCustomMode
+            ? styles.repeatModalCustom
+            : ""
+        }`}
         style={modalStyle}
         role="dialog"
         aria-modal="true"
@@ -163,39 +310,53 @@ export default function EventRepeatModal({
             onClick={onClose}
             aria-label="Close repeat selection"
           >
-            <span aria-hidden="true">×</span>
+            <span aria-hidden="true">
+              ×
+            </span>
           </button>
         </div>
 
-        <div
-          className={styles.repeatModalOptions}
-          role="listbox"
-          aria-label="Event repeat options"
-        >
-          {repeatOptions.map((option) => {
-            const isSelected =
-              selected === option;
+        {isCustomMode ? (
+          <CustomRepeatPanel />
+        ) : (
+          <div
+            className={
+              styles.repeatModalOptions
+            }
+            role="listbox"
+            aria-label="Event repeat options"
+          >
+            {repeatOptions.map(
+              (option) => {
+                const isSelected =
+                  selected === option;
 
-            return (
-              <button
-                key={option}
-                type="button"
-                role="option"
-                aria-selected={isSelected}
-                className={`${styles.repeatOption} ${
-                  isSelected
-                    ? styles.repeatOptionSelected
-                    : ""
-                }`}
-                onClick={() => {
-                  handleSelect(option);
-                }}
-              >
-                {option}
-              </button>
-            );
-          })}
-        </div>
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    role="option"
+                    aria-selected={
+                      isSelected
+                    }
+                    className={`${
+                      styles.repeatOption
+                    } ${
+                      isSelected
+                        ? styles.repeatOptionSelected
+                        : ""
+                    }`}
+                    onClick={() => {
+                      handleSelect(option);
+                    }}
+                  >
+                    {option}
+                  </button>
+                );
+              }
+            )}
+          </div>
+        )}
       </div>
     </div>,
     document.body

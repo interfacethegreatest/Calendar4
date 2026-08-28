@@ -1,238 +1,171 @@
+/* ==================================================
+   Date / Time Widget Modal
+   ================================================== */
+
 .dateTimeWidgetModal {
   width: 363px;
-  height: 267px;
+  min-height: 284px;
 
   position: fixed;
 
-  margin-left: -2px;
-  padding-left: 24px;
-  padding-top: 8px;
+  box-sizing: border-box;
+
+  padding: 0 18px 17px;
 
   /*
-    Same modal colour with slight transparency.
-    The inset overlay helps preserve the original colour.
-  */
-  background-color: rgba(35, 37, 49, 0.94);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
+   * Semi-transparent glass background.
+   *
+   * Reduce 0.50 for more transparency.
+   * Increase it for a darker / more opaque modal.
+   */
+  background-color: rgba(35, 37, 49, 0.5);
 
-  border: 1px solid rgba(240, 248, 255, 0.16);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+
+  border:
+    1px solid rgba(240, 248, 255, 0.12);
+
   border-radius: 6px;
 
   box-shadow:
-    inset 0 0 0 1000px rgba(35, 37, 49, 0.08),
-    0 18px 45px rgba(0, 0, 0, 0.35);
+    inset 0 0 0 1000px
+      rgba(35, 37, 49, 0.015),
+    0 18px 45px
+      rgba(0, 0, 0, 0.28);
+
+  color: rgba(240, 248, 255, 0.88);
+
+  font-family: inherit;
+
+  user-select: none;
 
   z-index: 99999;
 
-  box-sizing: border-box;
-
-  animation: dateTimeWidgetModalIn 140ms ease-out;
+  animation:
+    dateTimeWidgetModalIn 140ms ease-out;
 }
+
+
+/* ==================================================
+   Modal animation
+   ================================================== */
 
 @keyframes dateTimeWidgetModalIn {
   0% {
     opacity: 0;
-    transform: translateX(8px) scale(0.985);
+
+    transform:
+      translateX(8px)
+      scale(0.985);
   }
 
   100% {
     opacity: 1;
-    transform: translateX(0) scale(1);
+
+    transform:
+      translateX(0)
+      scale(1);
   }
 }
 
-.dateTimeWidgetModalHeader{
-  height: 35px;
-  width: 100%;
-  display: flex;
-  flex-direction: row;
-}
 
-.dateTimeWidgetModalHeader h5{
-  color: aliceblue;
-  margin-top: 6px;
-}
+/* ==================================================
+   Modal animation
+   ================================================== */
 
-.closeRightSidebarButton {
-  width: 34px;
-  height: 34px;
+@keyframes dateTimeWidgetModalIn {
+  0% {
+    opacity: 0;
 
-  color: rgb(104, 103, 103);
-  cursor: pointer;
-  font-size: 1.8rem;
+    transform:
+      translateX(8px)
+      scale(0.985);
+  }
 
-  background: transparent;
-  border: none;
+  100% {
+    opacity: 1;
 
-  position: absolute;
-  right: 0;
-  margin-right: 11px;
-
-
-  z-index: 2;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
+    transform:
+      translateX(0)
+      scale(1);
+  }
 }
 
 
-.dateTimeWidgetModalCalendarTitle {
-  width: 100%;
-
-  display: flex;
-  align-items: center;
-
-  box-sizing: border-box;
-}
-
-/*
- * Fixed width prevents different month names from moving
- * the navigation arrows.
- */
-.dateTimeWidgetModalCalendarTitle h5 {
-  width: 72px;
-  min-width: 72px;
-  max-width: 72px;
-
-  margin: 0;
-  padding: 0;
-
-  color: rgba(240, 248, 255, 0.9);
-  font-size: 0.85rem;
-  font-weight: 400;
-  font-family: inherit;
-  font-variant-numeric: tabular-nums;
-
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-
-  flex-shrink: 0;
-}
-
-/*
- * The arrow section has its own fixed layout, independent
- * of the width of the title text.
- */
-.calendarNavigation {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-
-  margin-left: 8px;
-
-  flex-shrink: 0;
-}
-
-.calendarNavigationButton {
-  width: 24px;
-  height: 24px;
-
-  padding: 0;
-  margin: 0;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  background: transparent;
-  border: none;
-  outline: none;
-
-  color: gray;
-
-  cursor: pointer;
-
-  border-radius: 4px;
-
-  transition:
-    color 150ms ease,
-    background-color 150ms ease;
-}
-
-.calendarNavigationButton:hover {
-  color: aliceblue;
-  background-color: rgba(240, 248, 255, 0.06);
-}
-
-.calendarNavigationButton:focus-visible {
-  color: aliceblue;
-  outline: 1px solid rgba(240, 248, 255, 0.55);
-}
-
-.arrow {
-  margin-top: 2px;
-  display: block;
-  flex-shrink: 0;
-
-  color: inherit;
-
-  pointer-events: none;
-}
-
-.dateTimeWidgetModal {
-  position: fixed;
-  z-index: 60;
-
-  width: 363px;
-  min-height: 284px;
-
-  box-sizing: border-box;
-  padding: 0 18px 17px;
-
-  color: rgba(240, 248, 255, 0.88);
-  background: rgb(38, 38, 50);
-
-  border: 1px solid rgba(240, 248, 255, 0.13);
-  border-radius: 6px;
-
-  box-shadow:
-    0 14px 34px rgba(0, 0, 0, 0.3),
-    0 2px 7px rgba(0, 0, 0, 0.18);
-
-  font-family: inherit;
-  user-select: none;
-}
+/* ==================================================
+   Modal header
+   ================================================== */
 
 .dateTimeWidgetModalHeader {
+  width: 100%;
   height: 50px;
 
   display: flex;
+
+  flex-direction: row;
+
   align-items: center;
+
   justify-content: space-between;
+
+  box-sizing: border-box;
 }
 
 .dateTimeWidgetModalHeader h5 {
   margin: 0;
 
-  color: rgba(246, 248, 255, 0.9);
+  color:
+    rgba(246, 248, 255, 0.9);
+
   font-family: inherit;
+
   font-size: 19px;
+
   font-weight: 650;
+
   line-height: 1;
+
   letter-spacing: -0.015em;
 }
+
+
+/* ==================================================
+   Close button
+   ================================================== */
 
 .closeRightSidebarButton {
   width: 28px;
   height: 28px;
 
   display: grid;
+
   place-items: center;
+
+  flex-shrink: 0;
 
   padding: 0;
 
-  color: rgba(240, 248, 255, 0.31);
-  background: transparent;
+  margin: 0;
+
+  color:
+    rgba(240, 248, 255, 0.31);
+
+  background:
+    transparent;
 
   border: none;
+
   border-radius: 5px;
+
   outline: none;
 
   font-family: inherit;
+
   font-size: 28px;
+
   font-weight: 200;
+
   line-height: 1;
 
   cursor: pointer;
@@ -243,45 +176,96 @@
 }
 
 .closeRightSidebarButton:hover {
-  color: rgba(240, 248, 255, 0.72);
-  background-color: rgba(240, 248, 255, 0.055);
+  color:
+    rgba(240, 248, 255, 0.72);
+
+  background-color:
+    rgba(240, 248, 255, 0.055);
 }
 
 .closeRightSidebarButton:focus-visible {
-  color: rgba(240, 248, 255, 0.82);
+  color:
+    rgba(240, 248, 255, 0.82);
 
-  outline: 1px solid rgba(91, 151, 238, 0.75);
+  outline:
+    1px solid
+      rgba(91, 151, 238, 0.75);
+
   outline-offset: 1px;
 }
 
+
+/* ==================================================
+   Calendar title
+   ================================================== */
+
 .dateTimeWidgetModalCalendarTitle {
+  width: 100%;
   height: 26px;
 
   display: flex;
+
   align-items: flex-start;
+
   justify-content: flex-start;
+
+  box-sizing: border-box;
 
   padding-left: 9px;
 }
 
 .dateTimeWidgetModalCalendarTitle h5 {
-  min-width: 70px;
-  margin: 3px 0 0;
+  width: 72px;
 
-  color: rgba(240, 248, 255, 0.82);
+  min-width: 72px;
+
+  max-width: 72px;
+
+  margin:
+    3px
+    0
+    0;
+
+  padding: 0;
+
+  color:
+    rgba(240, 248, 255, 0.82);
+
   font-family: inherit;
+
   font-size: 13px;
+
   font-weight: 600;
+
   line-height: 1;
+
+  font-variant-numeric:
+    tabular-nums;
+
+  letter-spacing: 0.01em;
+
+  white-space: nowrap;
+
+  flex-shrink: 0;
 }
+
+
+/* ==================================================
+   Calendar navigation
+   ================================================== */
 
 .calendarNavigation {
   display: flex;
+
   align-items: center;
+
   gap: 3px;
 
   margin-top: -4px;
+
   margin-left: 4px;
+
+  flex-shrink: 0;
 }
 
 .calendarNavigationButton {
@@ -289,15 +273,23 @@
   height: 23px;
 
   display: grid;
+
   place-items: center;
 
   padding: 0;
 
-  color: rgba(240, 248, 255, 0.48);
-  background: transparent;
+  margin: 0;
+
+  color:
+    rgba(240, 248, 255, 0.48);
+
+  background:
+    transparent;
 
   border: none;
+
   border-radius: 4px;
+
   outline: none;
 
   cursor: pointer;
@@ -308,53 +300,96 @@
 }
 
 .calendarNavigationButton:hover {
-  color: rgba(240, 248, 255, 0.86);
-  background-color: rgba(240, 248, 255, 0.06);
+  color:
+    rgba(240, 248, 255, 0.86);
+
+  background-color:
+    rgba(240, 248, 255, 0.06);
 }
 
 .calendarNavigationButton:focus-visible {
-  color: rgba(240, 248, 255, 0.88);
+  color:
+    rgba(240, 248, 255, 0.88);
 
-  outline: 1px solid rgba(91, 151, 238, 0.72);
+  outline:
+    1px solid
+      rgba(91, 151, 238, 0.72);
+
   outline-offset: 1px;
 }
 
+
+/* ==================================================
+   Navigation arrows
+   ================================================== */
+
 .arrow {
+  display: block;
+
+  flex-shrink: 0;
+
+  color: inherit;
+
   pointer-events: none;
 }
 
-/* Calendar */
+
+/* ==================================================
+   Calendar
+   ================================================== */
 
 .calendar {
   width: 100%;
 }
 
+
+/* ==================================================
+   Day headings and grid
+   ================================================== */
+
 .calendarDayNames,
 .calendarDays {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+
+  grid-template-columns:
+    repeat(7, 1fr);
 }
 
 .calendarDayNames {
   height: 24px;
+
   align-items: center;
 }
 
 .calendarDayName {
   display: flex;
+
   align-items: center;
+
   justify-content: center;
 
-  color: rgba(240, 248, 255, 0.65);
+  color:
+    rgba(240, 248, 255, 0.65);
+
   font-family: inherit;
+
   font-size: 12px;
+
   font-weight: 650;
+
   line-height: 1;
+
   text-align: center;
 }
 
+
+/* ==================================================
+   Calendar days
+   ================================================== */
+
 .calendarDays {
   grid-auto-rows: 30px;
+
   row-gap: 0;
 }
 
@@ -363,21 +398,31 @@
   height: 30px;
 
   display: flex;
+
   align-items: center;
+
   justify-content: center;
 
   padding: 0;
 
-  color: rgba(240, 248, 255, 0.78);
-  background: transparent;
+  color:
+    rgba(240, 248, 255, 0.78);
+
+  background:
+    transparent;
 
   border: none;
+
   border-radius: 5px;
+
   outline: none;
 
   font-family: inherit;
+
   font-size: 11px;
+
   font-weight: 500;
+
   line-height: 1;
 
   cursor: pointer;
@@ -392,10 +437,15 @@
   height: 26px;
 
   display: grid;
+
   place-items: center;
 
   box-sizing: border-box;
-  border: 1px solid transparent;
+
+  border:
+    1px solid
+      transparent;
+
   border-radius: 6px;
 
   transition:
@@ -407,73 +457,122 @@
 }
 
 .calendarDayButton:hover span {
-  color: rgba(255, 255, 255, 0.95);
-  background-color: rgba(240, 248, 255, 0.075);
+  color:
+    rgba(255, 255, 255, 0.95);
+
+  background-color:
+    rgba(240, 248, 255, 0.075);
 }
 
 .calendarDayButton:active span {
-  transform: scale(0.94);
+  transform:
+    scale(0.94);
 }
 
 .calendarDayButton:focus-visible span {
-  outline: 1px solid rgba(91, 151, 238, 0.9);
+  outline:
+    1px solid
+      rgba(91, 151, 238, 0.9);
+
   outline-offset: 1px;
 }
 
-/*
- * Previous and following month dates.
- */
+
+/* ==================================================
+   Previous / following month dates
+   ================================================== */
+
 .calendarDayOutsideMonth {
-  color: rgba(240, 248, 255, 0.26);
+  color:
+    rgba(240, 248, 255, 0.26);
 }
 
 .calendarDayOutsideMonth:hover {
-  color: rgba(240, 248, 255, 0.58);
+  color:
+    rgba(240, 248, 255, 0.58);
 }
 
-/*
- * Selected date: outlined blue style, matching day 22
- * in the supplied design.
- */
+
+/* ==================================================
+   Selected date
+   ================================================== */
+
 .calendarDaySelected span {
-  color: rgba(244, 248, 255, 0.95);
-  background-color: rgba(55, 91, 159, 0.18);
+  color:
+    rgba(244, 248, 255, 0.95);
 
-  border-color: rgba(76, 134, 225, 0.92);
+  background-color:
+    rgba(55, 91, 159, 0.18);
+
+  border-color:
+    rgba(76, 134, 225, 0.92);
 
   box-shadow:
-    inset 0 0 0 1px rgba(29, 67, 130, 0.16),
-    0 0 0 1px rgba(25, 44, 83, 0.2);
+    inset 0 0 0 1px
+      rgba(29, 67, 130, 0.16),
+    0 0 0 1px
+      rgba(25, 44, 83, 0.2);
 }
 
-/*
- * Today's date: filled blue style, matching day 25
- * in the supplied design.
- */
-.calendarDayToday span {
-  color: rgb(247, 250, 255);
-  background-color: rgb(43, 101, 179);
 
-  border-color: rgba(77, 143, 233, 0.95);
+/* ==================================================
+   Today's date
+   ================================================== */
+
+.calendarDayToday span {
+  color:
+    rgb(247, 250, 255);
+
+  background-color:
+    rgb(43, 101, 179);
+
+  border-color:
+    rgba(77, 143, 233, 0.95);
 
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.13),
-    0 1px 3px rgba(0, 0, 0, 0.25);
+    inset 0 1px 0
+      rgba(255, 255, 255, 0.13),
+    0 1px 3px
+      rgba(0, 0, 0, 0.25);
 }
 
 .calendarDayToday:hover span {
-  background-color: rgb(50, 112, 196);
+  background-color:
+    rgb(50, 112, 196);
 }
 
-/*
- * When the selected date is also today, retain the filled
- * style and add a light inner ring.
- */
+
+/* ==================================================
+   Today + selected
+   ================================================== */
+
 .calendarDayTodaySelected span {
-  border-color: rgba(150, 194, 255, 0.95);
+  border-color:
+    rgba(150, 194, 255, 0.95);
 
   box-shadow:
-    inset 0 0 0 1px rgba(214, 231, 255, 0.36),
-    0 1px 3px rgba(0, 0, 0, 0.25);
+    inset 0 0 0 1px
+      rgba(214, 231, 255, 0.36),
+    0 1px 3px
+      rgba(0, 0, 0, 0.25);
 }
 
+
+/* ==================================================
+   Reduced motion
+   ================================================== */
+
+@media (
+  prefers-reduced-motion: reduce
+) {
+  .dateTimeWidgetModal {
+    animation: none;
+  }
+
+  .closeRightSidebarButton,
+  .calendarNavigationButton,
+  .calendarDayButton,
+  .calendarDayButton span {
+    transition: none;
+  }
+}

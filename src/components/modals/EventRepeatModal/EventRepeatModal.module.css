@@ -1,28 +1,34 @@
+/* ==================================================
+   Modal layer / theme variables
+   ================================================== */
+
 .repeatModalLayer {
-  /*
-   * Component variables.
-   */
   --repeat-modal-width: 342px;
   --repeat-modal-height: 300px;
+
   --repeat-modal-top: 0px;
   --repeat-modal-left: 0px;
 
   --repeat-modal-background:
-    rgba(35, 37, 49, 0.94);
+    rgba(35, 37, 49, 0.5);
 
   --repeat-modal-inset-overlay:
-    rgba(35, 37, 49, 0.08);
+    rgba(35, 37, 49, 0.015);
 
   --repeat-modal-border:
-    rgba(240, 248, 255, 0.16);
+    rgba(240, 248, 255, 0.12);
 
   --repeat-modal-shadow:
-    0 18px 45px rgba(0, 0, 0, 0.35);
+    0 18px 45px rgba(0, 0, 0, 0.28);
 
-  --repeat-modal-text: #d8dae0;
-  --repeat-modal-title: #dedfe4;
-  --repeat-modal-close: #9da1ac;
-  --repeat-modal-close-hover: #ffffff;
+  --repeat-modal-text:
+    #d8dae0;
+
+  --repeat-modal-title:
+    #dedfe4;
+
+  --repeat-modal-close:
+    rgba(240, 248, 255, 0.5);
 
   --repeat-modal-selected-background:
     #2d8cf0;
@@ -43,24 +49,32 @@
     #7bb8ff;
 
   position: fixed;
+
   inset: 0;
+
   z-index: 99999;
 
   isolation: isolate;
+
   pointer-events: auto;
 
-  background: transparent;
+  background:
+    transparent;
 }
+
+
+/* ==================================================
+   Main modal
+   ================================================== */
 
 .repeatModal {
   position: fixed;
 
-  top: var(--repeat-modal-top);
-  left: var(--repeat-modal-left);
+  top:
+    var(--repeat-modal-top);
 
-  pointer-events: auto;
-
-  transform-origin: top right;
+  left:
+    var(--repeat-modal-left);
 
   width: min(
     var(--repeat-modal-width),
@@ -72,33 +86,55 @@
     calc(100vh - 16px)
   );
 
-  max-height: calc(100vh - 16px);
+  max-height:
+    calc(100vh - 16px);
 
-  box-sizing: border-box;
+  box-sizing:
+    border-box;
 
-  overflow-y: auto;
+  overflow-x:
+    hidden;
 
-  overscroll-behavior: contain;
+  overflow-y:
+    auto;
 
-  padding: 18px 20px 20px;
+  overscroll-behavior:
+    contain;
+
+  padding:
+    18px
+    20px
+    20px;
+
+  pointer-events:
+    auto;
+
+  transform-origin:
+    top right;
 
   background-color:
     var(--repeat-modal-background);
 
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter:
+    blur(5px);
+
+  -webkit-backdrop-filter:
+    blur(5px);
 
   border:
-    1px solid var(--repeat-modal-border);
+    1px solid
+      var(--repeat-modal-border);
 
-  border-radius: 6px;
+  border-radius:
+    6px;
 
   box-shadow:
     inset 0 0 0 1000px
       var(--repeat-modal-inset-overlay),
     var(--repeat-modal-shadow);
 
-  color: var(--repeat-modal-text);
+  color:
+    var(--repeat-modal-text);
 
   font-family:
     Inter,
@@ -107,152 +143,294 @@
     "Segoe UI",
     sans-serif;
 
+  /*
+   * Opening animation only.
+   *
+   * Height changes remain instantaneous.
+   */
   animation:
-    repeatModalIn 140ms ease-out;
-
-  transition:
-    height 180ms ease;
+    repeatModalIn
+    140ms
+    ease-out;
 }
 
-/*
- * Custom mode is exactly 45px taller
- * than the standard 300px modal.
- */
+
+/* ==================================================
+   Custom modal height
+   ================================================== */
+
 .repeatModalCustom {
   height: min(
-    calc(var(--repeat-modal-height) + 45px),
+    calc(
+      var(--repeat-modal-height) + 45px
+    ),
     calc(100vh - 16px)
   );
 }
 
+
+/* ==================================================
+   Modal header
+   ================================================== */
+
 .repeatModalHeader {
-  min-height: 25px;
+  min-height:
+    28px;
 
-  display: flex;
+  display:
+    flex;
 
-  align-items: center;
+  align-items:
+    center;
 
-  justify-content: space-between;
+  justify-content:
+    space-between;
 
-  margin-bottom: 10px;
+  gap:
+    12px;
+
+  box-sizing:
+    border-box;
+
+  margin-top:
+    -2px;
+
+  margin-bottom:
+    8px;
 }
 
 .repeatModalTitle {
-  margin: 0;
+  min-width:
+    0;
 
-  color: var(--repeat-modal-title);
+  margin:
+    0;
 
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 21px;
+  color:
+    var(--repeat-modal-title);
+
+  font-size:
+    17px;
+
+  font-weight:
+    600;
+
+  line-height:
+    21px;
+
+  white-space:
+    nowrap;
+
+  overflow:
+    hidden;
+
+  text-overflow:
+    ellipsis;
 }
 
+
+/* ==================================================
+   Close button
+   ================================================== */
+
 .repeatModalClose {
-  width: 24px;
-  height: 24px;
+  width:
+    auto;
 
-  flex: 0 0 24px;
+  height:
+    auto;
 
-  display: inline-flex;
+  flex:
+    0
+    0
+    auto;
 
-  align-items: center;
-  justify-content: center;
+  display:
+    inline-flex;
 
-  margin: -2px -5px 0 8px;
+  align-items:
+    center;
 
-  padding: 0;
+  justify-content:
+    center;
 
-  border: 0;
-  border-radius: 4px;
+  margin:
+    0
+    -2px
+    0
+    8px;
 
-  outline: 0;
+  padding:
+    0;
 
-  background: transparent;
+  box-sizing:
+    border-box;
 
-  color: var(--repeat-modal-close);
+  border:
+    0;
 
-  font: inherit;
+  border-radius:
+    0;
 
-  font-size: 25px;
-  font-weight: 300;
-  line-height: 1;
+  outline:
+    0;
 
-  cursor: pointer;
+  background:
+    transparent;
+
+  color:
+    var(--repeat-modal-close);
+
+  font:
+    inherit;
+
+  font-size:
+    29px;
+
+  font-weight:
+    300;
+
+  line-height:
+    1;
+
+  cursor:
+    pointer;
 
   transition:
-    color 120ms ease,
-    background-color 120ms ease;
+    color 120ms ease;
 }
 
 .repeatModalClose span {
-  display: block;
+  display:
+    inline;
 
-  transform: translateY(-1px);
+  width:
+    auto;
+
+  height:
+    auto;
+
+  margin:
+    0;
+
+  padding:
+    0;
+
+  background:
+    transparent;
+
+  color:
+    inherit;
+
+  line-height:
+    1;
+
+  pointer-events:
+    none;
+
+  transform:
+    none;
 }
 
 .repeatModalClose:hover {
   color:
-    var(--repeat-modal-close-hover);
+    rgba(255, 255, 255, 0.9);
+}
+
+.repeatModalClose:active {
+  color:
+    #ffffff;
 
   background:
-    var(
-      --repeat-modal-option-hover-background
-    );
+    transparent;
 }
 
 .repeatModalClose:focus-visible {
   outline:
-    2px solid
+    1px solid
       var(--repeat-modal-focus-ring);
 
-  outline-offset: 1px;
+  outline-offset:
+    2px;
 }
 
-/* -------------------------------------------------- */
-/* Standard repeat options                            */
-/* -------------------------------------------------- */
+
+/* ==================================================
+   Standard repeat options
+   ================================================== */
 
 .repeatModalOptions {
-  display: flex;
+  width:
+    100%;
 
-  flex-direction: column;
+  display:
+    flex;
 
-  gap: 2px;
+  flex-direction:
+    column;
+
+  gap:
+    2px;
+
+  box-sizing:
+    border-box;
 }
 
 .repeatOption {
-  width: 100%;
-  height: 30px;
+  width:
+    100%;
 
-  display: flex;
+  height:
+    30px;
 
-  align-items: center;
+  display:
+    flex;
 
-  box-sizing: border-box;
+  align-items:
+    center;
 
-  margin: 0;
+  box-sizing:
+    border-box;
 
-  padding: 0 6px;
+  margin:
+    0;
 
-  border: 0;
+  padding:
+    0
+    6px;
 
-  border-radius: 5px;
+  border:
+    0;
 
-  outline: 0;
+  border-radius:
+    5px;
 
-  background: transparent;
+  outline:
+    0;
 
-  color: var(--repeat-modal-text);
+  background:
+    transparent;
 
-  font: inherit;
+  color:
+    var(--repeat-modal-text);
 
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 30px;
+  font:
+    inherit;
 
-  text-align: left;
+  font-size:
+    14px;
 
-  cursor: pointer;
+  font-weight:
+    400;
+
+  line-height:
+    30px;
+
+  text-align:
+    left;
+
+  cursor:
+    pointer;
 
   transition:
     background-color 100ms ease,
@@ -262,26 +440,26 @@
 .repeatOption:not(
   .repeatOptionSelected
 ):hover {
-  background:
-    var(
-      --repeat-modal-option-hover-background
-    );
-
   color:
     var(
       --repeat-modal-option-hover-text
     );
+
+  background:
+    var(
+      --repeat-modal-option-hover-background
+    );
 }
 
 .repeatOptionSelected {
-  background:
-    var(
-      --repeat-modal-selected-background
-    );
-
   color:
     var(
       --repeat-modal-selected-text
+    );
+
+  background:
+    var(
+      --repeat-modal-selected-background
     );
 }
 
@@ -297,145 +475,207 @@
     2px solid
       var(--repeat-modal-focus-ring);
 
-  outline-offset: -2px;
+  outline-offset:
+    -2px;
 }
 
-/* -------------------------------------------------- */
-/* Custom repeat panel                                */
-/* -------------------------------------------------- */
+
+/* ==================================================
+   Custom repeat panel
+   ================================================== */
 
 .customRepeatPanel {
-  width: 100%;
+  width:
+    100%;
 
-  box-sizing: border-box;
+  position:
+    relative;
 
-  /*
-   * Allows the custom row to grow horizontally
-   * as more controls are added in the future.
-   */
-  overflow-x: auto;
-  overflow-y: hidden;
+  box-sizing:
+    border-box;
+
+  overflow:
+    visible;
 }
 
-/*
- * Main horizontal row.
- *
- * All future custom-repeat widgets can simply be
- * added as additional children of this row.
- */
+
+/* ==================================================
+   Repeat interval row
+   ================================================== */
+
 .customRepeatRow {
-  display: flex;
+  width:
+    100%;
 
-  flex-direction: row;
+  min-width:
+    0;
 
-  align-items: center;
+  min-height:
+    36px;
 
-  justify-content: flex-start;
+  position:
+    relative;
 
-  gap: 12px;
+  display:
+    flex;
 
-  /*
-   * min-width keeps today's row filling the modal.
-   *
-   * width: max-content means the row can naturally
-   * extend rightward as more widgets are added.
-   */
-  min-width: 100%;
-  width: max-content;
+  flex-direction:
+    row;
 
-  min-height: 36px;
+  align-items:
+    center;
 
-  box-sizing: border-box;
+  justify-content:
+    flex-start;
 
-  white-space: nowrap;
+  gap:
+    10px;
+
+  box-sizing:
+    border-box;
+
+  overflow:
+    visible;
+
+  white-space:
+    nowrap;
 }
 
-/*
- * First widget group:
- *
- * Repeat every [ 1 ▲/▼ ]
- */
+
+/* ==================================================
+   "Repeat every" group
+   ================================================== */
+
 .repeatEveryGroup {
-  display: flex;
+  min-width:
+    0;
 
-  align-items: center;
+  display:
+    flex;
 
-  gap: 10px;
+  align-items:
+    center;
 
-  flex: 0 0 auto;
+  gap:
+    10px;
+
+  flex:
+    0
+    0
+    auto;
 }
 
 .repeatEveryLabel {
-  flex: 0 0 auto;
+  flex:
+    0
+    0
+    auto;
 
   color:
     rgba(240, 248, 255, 0.82);
 
-  font-size: 13px;
+  font-size:
+    13px;
 
-  font-weight: 600;
+  font-weight:
+    600;
 
-  line-height: 34px;
+  line-height:
+    34px;
 
-  white-space: nowrap;
+  white-space:
+    nowrap;
 }
 
-/* -------------------------------------------------- */
-/* Number incrementor                                 */
-/* -------------------------------------------------- */
+
+/* ==================================================
+   Number incrementor
+   ================================================== */
 
 .repeatNumberControl {
-  width: 70px;
-  height: 34px;
+  width:
+    70px;
 
-  display: flex;
+  height:
+    34px;
 
-  align-items: stretch;
+  display:
+    flex;
 
-  flex: 0 0 70px;
+  align-items:
+    stretch;
 
-  box-sizing: border-box;
+  flex:
+    0
+    0
+    70px;
 
-  overflow: hidden;
+  box-sizing:
+    border-box;
+
+  overflow:
+    hidden;
 
   border:
     1px solid
       rgba(240, 248, 255, 0.08);
 
-  border-radius: 6px;
+  border-radius:
+    6px;
 
-  background:
+  background-color:
     rgba(83, 87, 108, 0.72);
 }
 
 .repeatNumberValue {
-  flex: 1;
+  flex:
+    1;
 
-  min-width: 42px;
+  min-width:
+    0;
 
-  display: flex;
+  display:
+    flex;
 
-  align-items: center;
+  align-items:
+    center;
 
-  justify-content: center;
+  justify-content:
+    center;
 
-  color: aliceblue;
+  color:
+    aliceblue;
 
-  font-size: 14px;
+  font-size:
+    14px;
 
-  font-weight: 500;
+  font-weight:
+    500;
 
-  line-height: 1;
+  line-height:
+    1;
 
-  user-select: none;
+  font-variant-numeric:
+    tabular-nums;
+
+  user-select:
+    none;
 }
 
 .repeatNumberButtons {
-  width: 27px;
+  width:
+    27px;
 
-  display: flex;
+  flex:
+    0
+    0
+    27px;
 
-  flex-direction: column;
+  display:
+    flex;
+
+  flex-direction:
+    column;
 
   border-left:
     1px solid
@@ -443,30 +683,44 @@
 }
 
 .repeatNumberButton {
-  position: relative;
+  min-height:
+    0;
 
-  flex: 1;
+  position:
+    relative;
 
-  display: flex;
+  flex:
+    1;
 
-  align-items: center;
+  display:
+    flex;
 
-  justify-content: center;
+  align-items:
+    center;
 
-  margin: 0;
+  justify-content:
+    center;
 
-  padding: 0;
+  margin:
+    0;
 
-  border: 0;
+  padding:
+    0;
 
-  outline: 0;
+  border:
+    0;
+
+  outline:
+    0;
 
   background:
     rgba(255, 255, 255, 0.02);
 
-  color: aliceblue;
+  color:
+    aliceblue;
 
-  cursor: pointer;
+  cursor:
+    pointer;
 
   transition:
     background-color 100ms ease,
@@ -480,7 +734,7 @@
 }
 
 .repeatNumberButton:hover:not(:disabled) {
-  background:
+  background-color:
     rgba(255, 255, 255, 0.08);
 }
 
@@ -489,23 +743,30 @@
     2px solid
       var(--repeat-modal-focus-ring);
 
-  outline-offset: -2px;
+  outline-offset:
+    -2px;
 }
 
 .repeatNumberButton:disabled {
-  opacity: 0.3;
+  opacity:
+    0.3;
 
-  cursor: default;
+  cursor:
+    default;
 }
 
-/* -------------------------------------------------- */
-/* Incrementor arrows                                 */
-/* -------------------------------------------------- */
+
+/* ==================================================
+   Incrementor arrows
+   ================================================== */
 
 .repeatNumberArrowUp,
 .repeatNumberArrowDown {
-  width: 0;
-  height: 0;
+  width:
+    0;
+
+  height:
+    0;
 
   border-left:
     3.5px solid transparent;
@@ -526,13 +787,534 @@
       rgba(240, 248, 255, 0.72);
 }
 
-/* -------------------------------------------------- */
-/* Modal animation                                    */
-/* -------------------------------------------------- */
+
+/* ==================================================
+   Unit dropdown
+   ================================================== */
+
+.repeatUnitDropdown {
+  width:
+    101px;
+
+  position:
+    relative;
+
+  flex:
+    0
+    0
+    101px;
+
+  z-index:
+    20;
+}
+
+.repeatUnitDropdownButton {
+  width:
+    100%;
+
+  height:
+    34px;
+
+  display:
+    flex;
+
+  align-items:
+    center;
+
+  justify-content:
+    space-between;
+
+  gap:
+    8px;
+
+  box-sizing:
+    border-box;
+
+  margin:
+    0;
+
+  padding:
+    0
+    11px
+    0
+    12px;
+
+  color:
+    rgba(240, 248, 255, 0.88);
+
+  background-color:
+    rgba(83, 87, 108, 0.72);
+
+  border:
+    1px solid
+      rgba(240, 248, 255, 0.16);
+
+  border-radius:
+    6px;
+
+  outline:
+    none;
+
+  font:
+    inherit;
+
+  font-size:
+    13px;
+
+  font-weight:
+    500;
+
+  line-height:
+    1;
+
+  text-align:
+    left;
+
+  cursor:
+    pointer;
+
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.repeatUnitDropdownButton:hover {
+  background-color:
+    rgba(92, 96, 118, 0.8);
+
+  border-color:
+    rgba(240, 248, 255, 0.23);
+}
+
+.repeatUnitDropdownButton:focus-visible {
+  border-color:
+    var(--repeat-modal-focus-ring);
+
+  outline:
+    1px solid
+      var(--repeat-modal-focus-ring);
+
+  outline-offset:
+    1px;
+}
+
+.repeatUnitDropdownValue {
+  min-width:
+    0;
+
+  overflow:
+    hidden;
+
+  color:
+    aliceblue;
+
+  text-overflow:
+    ellipsis;
+
+  white-space:
+    nowrap;
+}
+
+
+/* ==================================================
+   Dropdown chevron
+   ================================================== */
+
+.repeatUnitChevron {
+  width:
+    6px;
+
+  height:
+    6px;
+
+  flex-shrink:
+    0;
+
+  border-right:
+    1.5px solid
+      rgba(240, 248, 255, 0.58);
+
+  border-bottom:
+    1.5px solid
+      rgba(240, 248, 255, 0.58);
+
+  transform:
+    translateY(-2px)
+    rotate(45deg);
+
+  transition:
+    transform 130ms ease;
+}
+
+.repeatUnitChevronOpen {
+  transform:
+    translateY(2px)
+    rotate(225deg);
+}
+
+
+/* ==================================================
+   Unit dropdown popup
+   ================================================== */
+
+.repeatUnitDropdownMenu {
+  width:
+    100%;
+
+  position:
+    absolute;
+
+  top:
+    calc(100% + 5px);
+
+  left:
+    0;
+
+  z-index:
+    100;
+
+  box-sizing:
+    border-box;
+
+  padding:
+    4px;
+
+  background-color:
+    rgba(35, 37, 49, 0.78);
+
+  backdrop-filter:
+    blur(7px);
+
+  -webkit-backdrop-filter:
+    blur(7px);
+
+  border:
+    1px solid
+      rgba(240, 248, 255, 0.12);
+
+  border-radius:
+    6px;
+
+  box-shadow:
+    inset 0 0 0 1000px
+      rgba(35, 37, 49, 0.015),
+    0 10px 28px
+      rgba(0, 0, 0, 0.32);
+
+  overflow:
+    hidden;
+}
+
+
+/* ==================================================
+   Unit dropdown options
+   ================================================== */
+
+.repeatUnitDropdownOption {
+  width:
+    100%;
+
+  height:
+    29px;
+
+  display:
+    flex;
+
+  align-items:
+    center;
+
+  box-sizing:
+    border-box;
+
+  margin:
+    0;
+
+  padding:
+    0
+    8px;
+
+  color:
+    rgba(240, 248, 255, 0.78);
+
+  background:
+    transparent;
+
+  border:
+    0;
+
+  border-radius:
+    4px;
+
+  outline:
+    none;
+
+  font:
+    inherit;
+
+  font-size:
+    13px;
+
+  font-weight:
+    400;
+
+  line-height:
+    1;
+
+  text-align:
+    left;
+
+  cursor:
+    pointer;
+
+  transition:
+    color 100ms ease,
+    background-color 100ms ease;
+}
+
+.repeatUnitDropdownOption:hover {
+  color:
+    aliceblue;
+
+  background-color:
+    rgba(255, 255, 255, 0.08);
+}
+
+.repeatUnitDropdownOptionSelected {
+  color:
+    #ffffff;
+
+  background-color:
+    rgba(45, 140, 240, 0.88);
+}
+
+.repeatUnitDropdownOptionSelected:hover {
+  background-color:
+    rgba(55, 150, 248, 0.94);
+}
+
+.repeatUnitDropdownOption:focus-visible {
+  outline:
+    1px solid
+      var(--repeat-modal-focus-ring);
+
+  outline-offset:
+    -1px;
+}
+
+
+/* ==================================================
+   Weekly repeat section
+   ================================================== */
+
+.repeatWeeklySection {
+  width:
+    100%;
+
+  box-sizing:
+    border-box;
+
+  display:
+    flex;
+
+  flex-direction:
+    column;
+
+  align-items:
+    stretch;
+
+  /*
+   * Matches the spacing visible between
+   * "Repeat every" and "Repeat on".
+   */
+  margin-top:
+    16px;
+}
+
+
+/* ==================================================
+   "Repeat on" label
+   ================================================== */
+
+.repeatWeeklyLabel {
+  display:
+    block;
+
+  margin:
+    0
+    0
+    13px;
+
+  padding:
+    0;
+
+  color:
+    rgba(240, 248, 255, 0.82);
+
+  font-size:
+    13px;
+
+  font-weight:
+    600;
+
+  line-height:
+    16px;
+
+  white-space:
+    nowrap;
+}
+
+
+/* ==================================================
+   Weekday buttons
+   ================================================== */
+
+.repeatWeekdayButtons {
+  width:
+    100%;
+
+  display:
+    grid;
+
+  /*
+   * Seven equal circular buttons distributed
+   * across the available modal width.
+   */
+  grid-template-columns:
+    repeat(7, 28px);
+
+  align-items:
+    center;
+
+  justify-content:
+    space-between;
+
+  box-sizing:
+    border-box;
+}
+
+.repeatWeekdayButton {
+  width:
+    28px;
+
+  height:
+    28px;
+
+  display:
+    inline-flex;
+
+  align-items:
+    center;
+
+  justify-content:
+    center;
+
+  margin:
+    0;
+
+  padding:
+    0;
+
+  box-sizing:
+    border-box;
+
+  border:
+    0;
+
+  border-radius:
+    50%;
+
+  outline:
+    0;
+
+  /*
+   * Light inactive circles matching
+   * the reference screenshot.
+   */
+  background-color:
+    rgba(239, 241, 244, 0.92);
+
+  color:
+    rgba(62, 66, 75, 0.7);
+
+  font:
+    inherit;
+
+  font-size:
+    12px;
+
+  font-weight:
+    500;
+
+  line-height:
+    1;
+
+  text-align:
+    center;
+
+  cursor:
+    pointer;
+
+  user-select:
+    none;
+
+  transition:
+    background-color 100ms ease,
+    color 100ms ease,
+    transform 100ms ease;
+}
+
+.repeatWeekdayButton:hover {
+  background-color:
+    rgba(255, 255, 255, 0.98);
+
+  color:
+    rgba(45, 48, 58, 0.9);
+}
+
+.repeatWeekdayButton:active {
+  transform:
+    scale(0.94);
+}
+
+
+/* ==================================================
+   Selected weekday
+   ================================================== */
+
+.repeatWeekdayButtonSelected {
+  background-color:
+    #1689ef;
+
+  color:
+    #ffffff;
+}
+
+.repeatWeekdayButtonSelected:hover {
+  background-color:
+    #2395f6;
+
+  color:
+    #ffffff;
+}
+
+.repeatWeekdayButton:focus-visible {
+  outline:
+    2px solid
+      var(--repeat-modal-focus-ring);
+
+  outline-offset:
+    2px;
+}
+
+
+/* ==================================================
+   Modal opening animation
+   ================================================== */
 
 @keyframes repeatModalIn {
   from {
-    opacity: 0;
+    opacity:
+      0;
 
     transform:
       translateY(-4px)
@@ -540,7 +1322,8 @@
   }
 
   to {
-    opacity: 1;
+    opacity:
+      1;
 
     transform:
       translateY(0)
@@ -548,18 +1331,27 @@
   }
 }
 
+
+/* ==================================================
+   Reduced motion
+   ================================================== */
+
 @media (
   prefers-reduced-motion: reduce
 ) {
   .repeatModal {
-    animation: none;
-
-    transition: none;
+    animation:
+      none;
   }
 
   .repeatModalClose,
   .repeatOption,
-  .repeatNumberButton {
-    transition: none;
+  .repeatNumberButton,
+  .repeatUnitDropdownButton,
+  .repeatUnitChevron,
+  .repeatUnitDropdownOption,
+  .repeatWeekdayButton {
+    transition:
+      none;
   }
 }

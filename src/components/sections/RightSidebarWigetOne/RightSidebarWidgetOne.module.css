@@ -1,50 +1,89 @@
 .rightSidebarWidgetOne {
-  width: 93%;
-  height: 115px;
+  width:
+    93%;
+  height:
+    115px;
 
-  border: 1px solid rgba(54, 54, 66, 0.95);
-  background-color: rgb(47, 47, 57);
+  border:
+    1px solid rgba(54, 54, 66, 0.95);
+  background-color:
+    rgb(47, 47, 57);
 
-  margin-top: 15px;
-  margin-left: auto;
-  margin-right: auto;
+  margin-top:
+    15px;
+  margin-left:
+    auto;
+  margin-right:
+    auto;
 
-  border-radius: 6px;
+  border-radius:
+    6px;
 
-  box-sizing: border-box;
+  box-sizing:
+    border-box;
 
-  padding: 16px 14px 12px 14px;
+  padding:
+    16px 14px 12px 14px;
 
-  overflow: hidden;
+  overflow:
+    hidden;
 
-  transition: height 220ms ease;
+  transition:
+    height 220ms ease;
 }
 
 /*
  * Expanded repeat layout.
- * "Does not repeat", "Custom", and All day use the compact 115px height.
+ * "Does not repeat" and All day use the compact 115px height.
  */
 .rightSidebarWidgetRepeatExpanded {
-  height: 143px;
-}
-
-.widgetScheduleGrid {
-  width: 100%;
-  height: 100%;
-
-  display: grid;
-
-  grid-template-columns: 108px 96px 34px 1fr;
-  grid-template-rows: 28px 28px 1fr;
-
-  align-items: center;
-
-  box-sizing: border-box;
+  height:
+    143px;
 }
 
 /*
- * Four equal horizontal rows when a non-default, non-custom
- * repeat option is selected:
+ * Custom summaries follow their actual content height.
+ * A short summary remains compact, while longer user selections
+ * expand only by the number of wrapped text lines they require.
+ */
+.rightSidebarWidgetCustomRepeatExpanded {
+  /*
+   * Custom repeat height now follows its actual content instead
+   * of reserving a fixed/minimum 157px block.
+   *
+   * One-line summaries stay compact; additional wrapped lines
+   * naturally increase the widget height.
+   */
+  height:
+    auto;
+  min-height:
+    0;
+}
+
+.widgetScheduleGrid {
+  width:
+    100%;
+  height:
+    100%;
+
+  display:
+    grid;
+
+  grid-template-columns:
+    108px 96px 34px 1fr;
+  grid-template-rows:
+    28px 28px 1fr;
+
+  align-items:
+    center;
+
+  box-sizing:
+    border-box;
+}
+
+/*
+ * Four equal horizontal rows when a non-default repeat option is
+ * selected:
  *
  * 1. Start date / time / All day
  * 2. End date / time
@@ -52,35 +91,77 @@
  * 4. Time zone
  */
 .widgetScheduleGridRepeatExpanded {
-  grid-template-rows: repeat(4, minmax(0, 1fr));
+  grid-template-rows:
+    repeat(4, minmax(0, 1fr));
+}
+
+/*
+ * Custom uses the same four-line structure, but its third row is
+ * allowed to grow to fit a two/three-line recurrence description.
+ */
+.widgetScheduleGridCustomRepeatExpanded {
+  /*
+   * The repeat-summary row is content-sized.
+   *
+   * 1. Start row: 28px
+   * 2. End row: 28px
+   * 3. Custom repeat summary: exactly as tall as its wrapped text
+   * 4. Time zone row: compact 19px
+   */
+  height:
+    auto;
+  min-height:
+    0;
+
+  grid-template-rows:
+    28px
+    28px
+    auto
+    19px;
 }
 
 .widgetDateButton,
 .widgetTimeButton {
-  background-color: transparent;
-  border: 1px solid transparent;
-  outline: none;
+  background-color:
+    transparent;
+  border:
+    1px solid transparent;
+  outline:
+    none;
 
-  color: rgba(240, 248, 255, 0.86);
-  -webkit-text-fill-color: currentColor;
+  color:
+    rgba(240, 248, 255, 0.86);
+  -webkit-text-fill-color:
+    currentColor;
 
-  font-size: 0.87rem;
-  font-weight: 450;
-  font-family: inherit;
-  letter-spacing: 0.01em;
+  font-size:
+    0.87rem;
+  font-weight:
+    450;
+  font-family:
+    inherit;
+  letter-spacing:
+    0.01em;
 
-  padding: 4px 6px;
-  margin-left: -6px;
+  padding:
+    4px 6px;
+  margin-left:
+    -6px;
 
-  border-radius: 5px;
+  border-radius:
+    5px;
 
-  cursor: text;
+  cursor:
+    text;
 
-  white-space: nowrap;
+  white-space:
+    nowrap;
 
-  box-sizing: border-box;
+  box-sizing:
+    border-box;
 
-  caret-color: aliceblue;
+  caret-color:
+    aliceblue;
 
   transition:
     opacity 170ms ease,
@@ -92,59 +173,74 @@
 }
 
 .widgetDateButton {
-  width: 96px;
+  width:
+    96px;
 }
 
 .widgetTimeButton {
-  width: 82px;
+  width:
+    82px;
 }
 
 .widgetDateButton:hover,
 .widgetTimeButton:hover,
 .widgetDateButton:focus,
 .widgetTimeButton:focus {
-  border-color: aliceblue;
+  border-color:
+    aliceblue;
 }
 
 .widgetDateButton:focus,
 .widgetTimeButton:focus {
-  background-color: rgba(240, 248, 255, 0.045);
+  background-color:
+    rgba(240, 248, 255, 0.045);
 }
 
 .widgetTimeButton:disabled {
-  cursor: default;
+  cursor:
+    default;
 }
 
 .widgetDateButton::selection,
 .widgetTimeButton::selection {
-  background-color: rgba(240, 248, 255, 0.22);
+  background-color:
+    rgba(240, 248, 255, 0.22);
 }
 
 .widgetTopRowItem {
-  --widget-row-y: -2px;
+  --widget-row-y:
+    -2px;
 
-  transform: translateY(var(--widget-row-y));
+  transform:
+    translateY(var(--widget-row-y));
 }
 
 .widgetBottomRowItem {
-  --widget-row-y: 2px;
+  --widget-row-y:
+    2px;
 
-  transform: translateY(var(--widget-row-y));
+  transform:
+    translateY(var(--widget-row-y));
 }
 
 .widgetHiddenWhenAllDay {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
+  opacity:
+    0;
+  visibility:
+    hidden;
+  pointer-events:
+    none;
 }
 
 .widgetTimeButtonReveal {
-  animation: widgetTimeButtonReveal 360ms ease-out;
+  animation:
+    widgetTimeButtonReveal 360ms ease-out;
 }
 
 @keyframes widgetTimeButtonReveal {
   0% {
-    opacity: 0;
+    opacity:
+      0;
     transform: translate(
       -10px,
       var(--widget-row-y, 0px)
@@ -152,7 +248,8 @@
   }
 
   100% {
-    opacity: 1;
+    opacity:
+      1;
     transform: translate(
       0,
       var(--widget-row-y, 0px)
@@ -161,25 +258,36 @@
 }
 
 .widgetAllDayToggle {
-  width: 28px;
-  height: 15px;
+  width:
+    28px;
+  height:
+    15px;
 
-  border: none;
-  outline: none;
+  border:
+    none;
+  outline:
+    none;
 
-  border-radius: 999px;
+  border-radius:
+    999px;
 
-  background-color: rgba(93, 93, 106, 0.9);
+  background-color:
+    rgba(93, 93, 106, 0.9);
 
-  position: relative;
+  position:
+    relative;
 
-  padding: 0;
+  padding:
+    0;
 
-  cursor: pointer;
+  cursor:
+    pointer;
 
-  justify-self: end;
+  justify-self:
+    end;
 
-  transform: translate(5px, -2px);
+  transform:
+    translate(5px, -2px);
 
   transition:
     background-color 180ms ease,
@@ -187,66 +295,98 @@
 }
 
 .widgetAllDayToggle span {
-  width: 16px;
-  height: 16px;
+  width:
+    16px;
+  height:
+    16px;
 
-  border-radius: 50%;
+  border-radius:
+    50%;
 
-  background-color: rgba(255, 255, 255, 0.96);
+  background-color:
+    rgba(255, 255, 255, 0.96);
 
-  position: absolute;
-  top: 50%;
-  left: -1px;
+  position:
+    absolute;
+  top:
+    50%;
+  left:
+    -1px;
 
-  transform: translateY(-50%);
+  transform:
+    translateY(-50%);
 
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  box-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.35);
 
-  transition: transform 180ms ease;
+  transition:
+    transform 180ms ease;
 }
 
 .widgetAllDayToggleActive {
-  background-color: rgba(166, 210, 247, 0.8);
+  background-color:
+    rgba(166, 210, 247, 0.8);
 }
 
 .widgetAllDayToggleActive span {
-  transform: translate(13px, -50%);
+  transform:
+    translate(13px, -50%);
 }
 
 .widgetAllDayText {
-  color: rgba(240, 248, 255, 0.38);
-  font-size: 0.82rem;
-  font-weight: 300;
+  color:
+    rgba(240, 248, 255, 0.38);
+  font-size:
+    0.82rem;
+  font-weight:
+    300;
 
-  padding-left: 16px;
+  padding-left:
+    16px;
 
-  white-space: nowrap;
+  white-space:
+    nowrap;
 }
 
 .widgetAllDayText:hover {
-  cursor: pointer;
-  color: aliceblue;
+  cursor:
+    pointer;
+  color:
+    aliceblue;
 }
 
 .widgetFooterButton {
-  background: transparent;
-  border: none;
-  outline: none;
+  background:
+    transparent;
+  border:
+    none;
+  outline:
+    none;
 
-  color: rgba(240, 248, 255, 0.42);
-  font-size: 0.82rem;
-  font-weight: 300;
-  font-family: inherit;
+  color:
+    rgba(240, 248, 255, 0.42);
+  font-size:
+    0.82rem;
+  font-weight:
+    300;
+  font-family:
+    inherit;
 
-  padding: 0;
-  margin: 0;
+  padding:
+    0;
+  margin:
+    0;
 
-  cursor: pointer;
+  cursor:
+    pointer;
 
-  align-self: end;
-  justify-self: start;
+  align-self:
+    end;
+  justify-self:
+    start;
 
-  white-space: nowrap;
+  white-space:
+    nowrap;
 
   transition:
     opacity 170ms ease,
@@ -255,28 +395,55 @@
 }
 
 .widgetFooterButton:hover {
-  color: aliceblue;
+  color:
+    aliceblue;
 }
 
 .widgetFooterButton:disabled {
-  cursor: default;
+  cursor:
+    default;
+}
+
+/*
+ * Secondary schedule text uses the same visual font size as the
+ * date/time inputs above (0.87rem). This is applied explicitly to:
+ *
+ * - All day?
+ * - the repeat summary / row 3
+ * - Time zone / row 4
+ *
+ * Their lighter weight and muted colour remain unchanged so the
+ * information hierarchy is preserved.
+ */
+.widgetScheduleMetadataText {
+  font-size:
+    0.87rem;
+  letter-spacing:
+    0.01em;
 }
 
 .widgetFooterRepeat {
-  grid-column: 1 / 2;
-  grid-row: 3 / 4;
+  grid-column:
+    1 / 2;
+  grid-row:
+    3 / 4;
 }
 
 .widgetFooterZone {
-  grid-column: 2 / 3;
-  grid-row: 3 / 4;
+  grid-column:
+    2 / 3;
+  grid-row:
+    3 / 4;
 }
 
 .widgetFooterBuffer {
-  grid-column: 3 / 5;
-  grid-row: 3 / 4;
+  grid-column:
+    3 / 5;
+  grid-row:
+    3 / 4;
 
-  transform: translateX(-8px);
+  transform:
+    translateX(-8px);
 }
 
 /*
@@ -286,11 +453,13 @@
  * than in the default three-line layout.
  */
 .widgetScheduleGridRepeatExpanded .widgetTopRowItem {
-  --widget-row-y: -4px;
+  --widget-row-y:
+    -4px;
 }
 
 .widgetScheduleGridRepeatExpanded .widgetBottomRowItem {
-  --widget-row-y: 4px;
+  --widget-row-y:
+    4px;
 }
 
 /*
@@ -298,11 +467,13 @@
  * after moving that row upward.
  */
 .widgetScheduleGridRepeatExpanded .widgetAllDayToggle {
-  transform: translate(5px, -4px);
+  transform:
+    translate(5px, -4px);
 }
 
 .widgetScheduleGridRepeatExpanded .widgetAllDayText {
-  transform: translateY(-4px);
+  transform:
+    translateY(-4px);
 }
 
 /*
@@ -312,17 +483,24 @@
  * the second and third lines.
  */
 .widgetScheduleGridRepeatExpanded .widgetFooterRepeat {
-  grid-column: 1 / -1;
-  grid-row: 3 / 4;
+  grid-column:
+    1 / -1;
+  grid-row:
+    3 / 4;
 
-  width: 100%;
+  width:
+    100%;
 
-  align-self: center;
-  justify-self: stretch;
+  align-self:
+    center;
+  justify-self:
+    stretch;
 
-  text-align: left;
+  text-align:
+    left;
 
-  transform: translateY(5px);
+  transform:
+    translateY(5px);
 }
 
 /*
@@ -332,17 +510,74 @@
  * space beneath the final line.
  */
 .widgetScheduleGridRepeatExpanded .widgetFooterZone {
-  grid-column: 1 / -1;
-  grid-row: 4 / 5;
+  grid-column:
+    1 / -1;
+  grid-row:
+    4 / 5;
 
-  width: 100%;
+  width:
+    100%;
 
-  align-self: center;
-  justify-self: stretch;
+  align-self:
+    center;
+  justify-self:
+    stretch;
 
-  text-align: left;
+  text-align:
+    left;
 
-  transform: translateY(7px);
+  transform:
+    translateY(7px);
+}
+
+/*
+ * Custom summary styling. It remains the same button used to open
+ * EventRepeatModal, but can now wrap naturally like the reference.
+ */
+.widgetScheduleGridCustomRepeatExpanded .widgetFooterRepeat {
+  /*
+   * This row grows only when the summary wraps onto another line.
+   * No artificial minimum height is reserved.
+   *
+   * The slightly larger internal padding gives the saved Custom
+   * repeat description more presence without recreating the old
+   * excess empty space beneath it.
+   */
+  align-self:
+    start;
+
+  /*
+   * Vertical emphasis only:
+   * no left/right inset, with slightly more breathing room
+   * above and below the Custom repeat summary.
+   */
+  padding:
+    8px
+    0
+    7px
+    0;
+
+  line-height:
+    18px;
+  white-space:
+    normal;
+
+  overflow-wrap:
+    break-word;
+
+  transform:
+    none;
+}
+
+.widgetScheduleGridCustomRepeatExpanded .widgetFooterZone {
+  /*
+   * Keep Time zone immediately beneath the variable-height
+   * summary row instead of pushing it downward.
+   */
+  align-self:
+    end;
+  transform:
+    none;
 }
 
 /*
@@ -351,7 +586,8 @@
  */
 .rightSidebarWidgetModalOpen,
 .rightSidebarWidgetModalOpen * {
-  cursor: default !important;
+  cursor:
+    default !important;
 }
 
 /*
@@ -363,11 +599,13 @@
 .rightSidebarWidgetModalOpen .widgetActiveTimeInput,
 .rightSidebarWidgetModalOpen
   .widgetTimeButton.widgetEndBeforeStart:not(:disabled) {
-  cursor: text !important;
+  cursor:
+    text !important;
 }
 
 .widgetTimeButton.widgetActiveTimeInput {
-  border-color: aliceblue;
+  border-color:
+    aliceblue;
   box-shadow:
     inset 0 0 0 1px rgba(116, 151, 255, 0.28),
     0 0 0 1px rgba(116, 151, 255, 0.14);
@@ -380,15 +618,21 @@
  */
 .widgetDateButton.widgetEndBeforeStart,
 .widgetTimeButton.widgetEndBeforeStart {
-  background-color: aliceblue;
-  color: #000;
-  -webkit-text-fill-color: #000;
-  caret-color: #000;
+  background-color:
+    aliceblue;
+  color:
+    #000;
+  -webkit-text-fill-color:
+    #000;
+  caret-color:
+    #000;
 }
 
 .widgetTimeButton.widgetEndBeforeStart:not(:disabled) {
-  cursor: text;
-  user-select: text;
+  cursor:
+    text;
+  user-select:
+    text;
 }
 
 .widgetDateButton.widgetEndBeforeStart:hover,
@@ -397,15 +641,22 @@
 .widgetTimeButton.widgetEndBeforeStart:hover,
 .widgetTimeButton.widgetEndBeforeStart:focus,
 .widgetTimeButton.widgetEndBeforeStart:focus-visible {
-  background-color: aliceblue;
-  color: #000;
-  -webkit-text-fill-color: #000;
-  caret-color: #000;
+  background-color:
+    aliceblue;
+  color:
+    #000;
+  -webkit-text-fill-color:
+    #000;
+  caret-color:
+    #000;
 }
 
 .widgetDateButton.widgetEndBeforeStart::selection,
 .widgetTimeButton.widgetEndBeforeStart::selection {
-  background-color: rgba(0, 0, 0, 0.18);
-  color: #000;
-  -webkit-text-fill-color: #000;
+  background-color:
+    rgba(0, 0, 0, 0.18);
+  color:
+    #000;
+  -webkit-text-fill-color:
+    #000;
 }

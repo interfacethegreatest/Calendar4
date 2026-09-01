@@ -4,7 +4,6 @@
 
 .repeatModalLayer {
   --repeat-modal-width: 342px;
-  --repeat-modal-height: 300px;
 
   --repeat-modal-top: 0px;
   --repeat-modal-left: 0px;
@@ -174,7 +173,7 @@
 .repeatModalCustom {
   height: min(
     calc(
-      var(--repeat-modal-height) + 45px
+      var(--repeat-modal-height) + 89px
     ),
     calc(100vh - 16px)
   );
@@ -1694,6 +1693,130 @@
 
 
 /* ==================================================
+   Save row
+   ================================================== */
+
+.repeatSaveRow {
+  width:
+    100%;
+
+  display:
+    flex;
+
+  align-items:
+    center;
+
+  box-sizing:
+    border-box;
+
+  margin-top:
+    25px;
+}
+
+.repeatSaveButton {
+  width:
+    100%;
+
+  height:
+    44px;
+
+  display:
+    inline-flex;
+
+  align-items:
+    center;
+
+  justify-content:
+    space-between;
+
+  box-sizing:
+    border-box;
+
+  margin:
+    0;
+
+  padding:
+    0 20px;
+
+  border:
+    0;
+
+  border-radius:
+    6px;
+
+  outline:
+    0;
+
+  background-color:
+    #2563eb;
+
+  color:
+    #ffffff;
+
+  font:
+    inherit;
+
+  font-size:
+    13px;
+
+  font-weight:
+    600;
+
+  line-height:
+    1;
+
+  cursor:
+    pointer;
+
+  transition:
+    background-color 120ms ease,
+    transform 100ms ease;
+}
+
+.repeatSaveButton:hover {
+  background-color:
+    #2f6ff2;
+}
+
+.repeatSaveButton:active {
+  background-color:
+    #1f56d8;
+
+  transform:
+    translateY(1px);
+}
+
+.repeatSaveButton:focus-visible {
+  outline:
+    2px solid
+      var(--repeat-modal-focus-ring);
+
+  outline-offset:
+    2px;
+}
+
+.repeatSaveCheck {
+  display:
+    inline-flex;
+
+  align-items:
+    center;
+
+  justify-content:
+    center;
+
+  font-size:
+    14px;
+
+  font-weight:
+    500;
+
+  line-height:
+    1;
+}
+
+
+/* ==================================================
    Modal opening animation
    ================================================== */
 
@@ -1737,7 +1860,8 @@
   .repeatUnitChevron,
   .repeatUnitDropdownOption,
   .repeatWeekdayButton,
-  .repeatEndDateButton {
+  .repeatEndDateButton,
+  .repeatSaveButton {
     transition:
       none;
   }

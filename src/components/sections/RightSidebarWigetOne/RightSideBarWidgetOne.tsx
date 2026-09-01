@@ -12,7 +12,9 @@ import DateTimeWidgetModalEnd from "@/components/modals/DateTimeWidgetModalEnd/D
 import StartTimeWidgetModal from "@/components/modals/StartTimeWidgetModal/StartTimeWidgetModal";
 import EndTimeWidgetModal from "@/components/modals/EndTimeWidgetModal/EndTimeWidgetModal";
 import EventRepeatModal, {
+  type CustomRepeatSettings,
   type EventRepeatOption,
+  type Weekday,
 } from "@/components/modals/EventRepeatModal/EventRepeatModal";
 import styles from "./RightSidebarWidgetOne.module.css";
 
@@ -97,6 +99,70 @@ const initialScheduleInputValues: ScheduleInputValues = {
   startTime: "06:30 AM",
   endDate: "23-05-2026",
   endTime: "12:00 PM",
+};
+
+
+const weekdayDisplayOrder: Weekday[] = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
+
+const formatCustomRepeatEndDate = (
+  date: Date
+): string => {
+  return date.toLocaleDateString(
+    "en-US",
+    {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    }
+  );
+};
+
+const formatCustomRepeatSummary = (
+  settings: CustomRepeatSettings
+): string => {
+  const singularUnit: Record<
+    CustomRepeatSettings["unit"],
+    string
+  > = {
+    days: "day",
+    weeks: "week",
+    months: "month",
+    years: "year",
+  };
+
+  const frequency =
+    settings.interval === 1
+      ? `Every ${singularUnit[settings.unit]}`
+      : `Every ${settings.interval} ${settings.unit}`;
+
+  const orderedWeekdays =
+    weekdayDisplayOrder.filter(
+      (weekday) =>
+        settings.weekdays.includes(weekday)
+    );
+
+  const weekdayText =
+    settings.unit === "weeks" &&
+    orderedWeekdays.length > 0
+      ? ` on ${orderedWeekdays.join(", ")}`
+      : "";
+
+  const endText =
+    settings.endMode === "on"
+      ? ` until ${formatCustomRepeatEndDate(
+          settings.endDate
+        )}`
+      : "";
+
+  return `${frequency}${weekdayText}${endText}`;
 };
 
 const formatDateForInput = (
@@ -367,6 +433,21 @@ const RightSidebarWidgetOne: React.FC<
     "Does not repeat"
   );
 
+  /*
+   * Presentation-only Custom repeat text.
+   *
+   * We intentionally do NOT retain the structured Custom repeat
+   * settings in this widget. The string exists only so the current
+   * sidebar can visually reflect what the user just chose.
+   *
+   * It is never sent to a parent, localStorage, sessionStorage,
+   * a network request, or any persistence layer.
+   */
+  const [
+    customRepeatDisplayText,
+    setCustomRepeatDisplayText,
+  ] = useState("");
+
   const [
     repeatModalOpen,
     setRepeatModalOpen,
@@ -435,14 +516,38 @@ const RightSidebarWidgetOne: React.FC<
     activeScheduleModal !== null;
 
   /*
-   * Preserve the compact three-row widget for All day,
-   * "Does not repeat", and "Custom". A standard repeat option
-   * expands to four rows only while All day is off.
+   * Repeating schedules use the four-row presentation while
+   * All day is off. Custom gets a slightly taller variant so
+   * long weekday/end-date summaries can wrap like the reference.
    */
   const repeatLayoutExpanded =
     !allDay &&
-    selectedRepeat !== "Does not repeat" &&
-    selectedRepeat !== "Custom";
+    selectedRepeat !== "Does not repeat";
+
+  const customRepeatLayoutExpanded =
+    repeatLayoutExpanded &&
+    selectedRepeat === "Custom";
+
+  const repeatDisplayText = useMemo(
+    () => {
+      if (selectedRepeat !== "Custom") {
+        return selectedRepeat;
+      }
+
+      /*
+       * If Custom has been opened but not submitted yet, keep the
+       * row descriptive without implying any settings were saved.
+       */
+      return (
+        customRepeatDisplayText ||
+        "Custom"
+      );
+    },
+    [
+      customRepeatDisplayText,
+      selectedRepeat,
+    ]
+  );
 
   const lastValidScheduleInputValuesRef =
     useRef<ScheduleInputValues>(
@@ -873,6 +978,27 @@ const RightSidebarWidgetOne: React.FC<
     useCallback(
       (repeatValue: EventRepeatOption) => {
         setSelectedRepeat(repeatValue);
+        setRepeatModalOpen(false);
+      },
+      []
+    );
+
+  const handleCustomRepeatSave =
+    useCallback(
+      (settings: CustomRepeatSettings) => {
+        /*
+         * Front-end presentation only.
+         *
+         * Convert the current modal choices directly into the text
+         * shown in row 3, then discard the structured settings.
+         * Reopening Custom therefore starts from the modal's normal
+         * defaults instead of loading the previous choices.
+         */
+        setCustomRepeatDisplayText(
+          formatCustomRepeatSummary(settings)
+        );
+
+        setSelectedRepeat("Custom");
         setRepeatModalOpen(false);
       },
       []
@@ -1721,6 +1847,10 @@ const RightSidebarWidgetOne: React.FC<
             ? styles.rightSidebarWidgetRepeatExpanded
             : ""
         } ${
+          customRepeatLayoutExpanded
+            ? styles.rightSidebarWidgetCustomRepeatExpanded
+            : ""
+        } ${
           scheduleModalOpen
             ? styles.rightSidebarWidgetModalOpen
             : ""
@@ -1738,6 +1868,10 @@ const RightSidebarWidgetOne: React.FC<
           } ${
             repeatLayoutExpanded
               ? styles.widgetScheduleGridRepeatExpanded
+              : ""
+          } ${
+            customRepeatLayoutExpanded
+              ? styles.widgetScheduleGridCustomRepeatExpanded
               : ""
           }`}
         >
@@ -1878,9 +2012,11 @@ const RightSidebarWidgetOne: React.FC<
           </button>
 
           <div
-            className={
+            className={`${
               styles.widgetAllDayText
-            }
+            } ${
+              styles.widgetScheduleMetadataText
+            }`}
           >
             All day?
           </div>
@@ -2027,13 +2163,15 @@ const RightSidebarWidgetOne: React.FC<
             className={`${
               styles.widgetFooterButton
             } ${
+              styles.widgetScheduleMetadataText
+            } ${
               styles.widgetFooterRepeat
             }`}
             aria-haspopup="dialog"
             aria-expanded={repeatModalOpen}
             onClick={openRepeatModal}
           >
-            {selectedRepeat}
+            {repeatDisplayText}
           </button>
 
           <button
@@ -2043,6 +2181,8 @@ const RightSidebarWidgetOne: React.FC<
             tabIndex={allDay ? -1 : 0}
             className={`${
               styles.widgetFooterButton
+            } ${
+              styles.widgetScheduleMetadataText
             } ${
               styles.widgetFooterZone
             } ${
@@ -2176,6 +2316,7 @@ const RightSidebarWidgetOne: React.FC<
         value={selectedRepeat}
         onClose={closeRepeatModal}
         onSelect={handleRepeatSelect}
+        onCustomSave={handleCustomRepeatSave}
       />
     </>
   );

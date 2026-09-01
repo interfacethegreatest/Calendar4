@@ -20,13 +20,13 @@ export type EventRepeatOption =
   | "Every weekday (Monday to Friday)"
   | "Custom";
 
-type RepeatUnit =
+export type RepeatUnit =
   | "days"
   | "weeks"
   | "months"
   | "years";
 
-type Weekday =
+export type Weekday =
   | "Sunday"
   | "Monday"
   | "Tuesday"
@@ -35,9 +35,17 @@ type Weekday =
   | "Friday"
   | "Saturday";
 
-type RepeatEndMode =
+export type RepeatEndMode =
   | "never"
   | "on";
+
+export type CustomRepeatSettings = {
+  interval: number;
+  unit: RepeatUnit;
+  weekdays: Weekday[];
+  endMode: RepeatEndMode;
+  endDate: Date;
+};
 
 type ModalPosition = {
   top: number;
@@ -56,16 +64,24 @@ type EventRepeatModalProps = {
   onSelect?: (
     value: EventRepeatOption
   ) => void;
+  onCustomSave?: (
+    value: CustomRepeatSettings
+  ) => void;
   value?: EventRepeatOption;
+  customValue?: CustomRepeatSettings;
 };
 
 type CustomRepeatPanelProps = {
+  initialValue: CustomRepeatSettings;
   repeatEndMode: RepeatEndMode;
   repeatEndDate: Date;
   onRepeatEndModeChange: (
     mode: RepeatEndMode
   ) => void;
   onOpenEndDateCalendar: () => void;
+  onSave: (
+    value: CustomRepeatSettings
+  ) => void;
 };
 
 const repeatOptions: EventRepeatOption[] = [
@@ -130,6 +146,15 @@ const createDefaultEndDate = () => {
   );
 };
 
+const createDefaultCustomRepeatSettings =
+  (): CustomRepeatSettings => ({
+    interval: 1,
+    unit: "weeks",
+    weekdays: ["Monday"],
+    endMode: "never",
+    endDate: createDefaultEndDate(),
+  });
+
 const getOrdinalSuffix = (
   day: number
 ): string => {
@@ -180,26 +205,30 @@ const formatRepeatEndDate = (
    ================================================== */
 
 function CustomRepeatPanel({
+  initialValue,
   repeatEndMode,
   repeatEndDate,
   onRepeatEndModeChange,
   onOpenEndDateCalendar,
+  onSave,
 }: CustomRepeatPanelProps) {
   const [
     repeatInterval,
     setRepeatInterval,
-  ] = useState(1);
+  ] = useState(initialValue.interval);
 
   const [
     repeatUnit,
     setRepeatUnit,
-  ] = useState<RepeatUnit>("weeks");
+  ] = useState<RepeatUnit>(
+    initialValue.unit
+  );
 
   const [
     selectedWeekdays,
     setSelectedWeekdays,
-  ] = useState<Weekday[]>([
-    "Monday",
+  ] = useState<Weekday[]>(() => [
+    ...initialValue.weekdays,
   ]);
 
   const [
@@ -292,6 +321,30 @@ function CustomRepeatPanel({
       );
     };
   }, [isUnitDropdownOpen]);
+
+  const handleSave = () => {
+    /*
+     * Save weekday names in calendar order rather than
+     * the order in which the user happened to click them.
+     */
+    const orderedWeekdays = weekdays
+      .map(({ value }) => value)
+      .filter((weekday) =>
+        selectedWeekdays.includes(weekday)
+      );
+
+    onSave({
+      interval: repeatInterval,
+      unit: repeatUnit,
+      weekdays: orderedWeekdays,
+      endMode: repeatEndMode,
+      endDate: new Date(
+        repeatEndDate.getFullYear(),
+        repeatEndDate.getMonth(),
+        repeatEndDate.getDate()
+      ),
+    });
+  };
 
   return (
     <div
@@ -695,6 +748,34 @@ function CustomRepeatPanel({
           </div>
         </>
       )}
+
+      {/* ============================================
+          Save
+          ============================================ */}
+
+      <div
+        className={
+          styles.repeatSaveRow
+        }
+      >
+        <button
+          type="button"
+          className={
+            styles.repeatSaveButton
+          }
+          onClick={handleSave}
+        >
+          <span>Save</span>
+          <span
+            className={
+              styles.repeatSaveCheck
+            }
+            aria-hidden="true"
+          >
+            ✓
+          </span>
+        </button>
+      </div>
     </div>
   );
 }
@@ -709,7 +790,9 @@ export default function EventRepeatModal({
   position,
   onClose,
   onSelect,
+  onCustomSave,
   value,
+  customValue,
 }: EventRepeatModalProps) {
   const titleId = useId();
 
@@ -755,8 +838,8 @@ export default function EventRepeatModal({
   const [
     repeatEndMode,
     setRepeatEndMode,
-  ] = useState<RepeatEndMode>(
-    "never"
+  ] = useState<RepeatEndMode>(() =>
+    customValue?.endMode ?? "never"
   );
 
   /*
@@ -766,8 +849,14 @@ export default function EventRepeatModal({
   const [
     repeatEndDate,
     setRepeatEndDate,
-  ] = useState<Date>(
-    createDefaultEndDate
+  ] = useState<Date>(() =>
+    customValue
+      ? new Date(
+          customValue.endDate.getFullYear(),
+          customValue.endDate.getMonth(),
+          customValue.endDate.getDate()
+        )
+      : createDefaultEndDate()
   );
 
   useEffect(() => {
@@ -793,14 +882,20 @@ export default function EventRepeatModal({
       );
 
       setRepeatEndMode(
-        "never"
+        customValue?.endMode ?? "never"
       );
 
       setRepeatEndDate(
-        createDefaultEndDate()
+        customValue
+          ? new Date(
+              customValue.endDate.getFullYear(),
+              customValue.endDate.getMonth(),
+              customValue.endDate.getDate()
+            )
+          : createDefaultEndDate()
       );
     }
-  }, [isOpen]);
+  }, [isOpen, customValue]);
 
   /*
    * The primary repeat modal must not
@@ -871,6 +966,21 @@ export default function EventRepeatModal({
     setSelected(option);
 
     onSelect?.(option);
+  };
+
+  const handleCustomSave = (
+    settings: CustomRepeatSettings
+  ) => {
+    setSelected("Custom");
+
+    onCustomSave?.(settings);
+    onSelect?.("Custom");
+
+    /*
+     * Save is the commit point for Custom. Closing without
+     * Save leaves the parent-held Custom settings unchanged.
+     */
+    onClose();
   };
 
   /*
@@ -999,6 +1109,10 @@ export default function EventRepeatModal({
 
           {isCustomMode ? (
             <CustomRepeatPanel
+              initialValue={
+                customValue ??
+                createDefaultCustomRepeatSettings()
+              }
               repeatEndMode={
                 repeatEndMode
               }
@@ -1011,6 +1125,7 @@ export default function EventRepeatModal({
               onOpenEndDateCalendar={
                 handleOpenEndDateCalendar
               }
+              onSave={handleCustomSave}
             />
           ) : (
             <div

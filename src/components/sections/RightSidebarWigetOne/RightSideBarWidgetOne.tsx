@@ -16,6 +16,9 @@ import EventRepeatModal, {
   type EventRepeatOption,
   type Weekday,
 } from "@/components/modals/EventRepeatModal/EventRepeatModal";
+import AddBufferModal, {
+  type BufferOption,
+} from "@/components/modals/AddBufferModal/AddBufferModal";
 import styles from "./RightSidebarWidgetOne.module.css";
 
 type DateButtonId =
@@ -66,6 +69,25 @@ const REPEAT_MODAL_WIDTH = 342;
 const REPEAT_MODAL_HEIGHT = 300;
 const REPEAT_MODAL_GAP = 4;
 const REPEAT_MODAL_VIEWPORT_PADDING = 8;
+
+const BUFFER_MODAL_WIDTH = 341;
+const BUFFER_MODAL_HEIGHT = 379;
+const BUFFER_MODAL_GAP = 4;
+const BUFFER_MODAL_VIEWPORT_PADDING = 8;
+
+/*
+ * Position tuning for the buffer modal.
+ *
+ * Horizontal offset:
+ *   negative = farther left
+ *   positive = farther right
+ *
+ * Vertical offset:
+ *   negative = higher
+ *   positive = lower
+ */
+const BUFFER_MODAL_HORIZONTAL_OFFSET = -12;
+const BUFFER_MODAL_VERTICAL_OFFSET = 192;
 
 /*
  * Position tuning for the repeat modal.
@@ -453,6 +475,16 @@ const RightSidebarWidgetOne: React.FC<
     setRepeatModalOpen,
   ] = useState(false);
 
+  const [
+    bufferModalOpen,
+    setBufferModalOpen,
+  ] = useState(false);
+
+  const [
+    selectedBuffer,
+    setSelectedBuffer,
+  ] = useState<BufferOption | null>(null);
+
   /*
    * Mirrors the All day state synchronously so a blur event
    * cannot restore a time value after the toggle clears it.
@@ -507,6 +539,14 @@ const RightSidebarWidgetOne: React.FC<
   const [
     repeatModalPosition,
     setRepeatModalPosition,
+  ] = useState<ModalPosition>({
+    top: 0,
+    left: 0,
+  });
+
+  const [
+    bufferModalPosition,
+    setBufferModalPosition,
   ] = useState<ModalPosition>({
     top: 0,
     left: 0,
@@ -573,6 +613,16 @@ const RightSidebarWidgetOne: React.FC<
 
   const repeatButtonRef =
     useRef<HTMLButtonElement | null>(
+      null
+    );
+
+  const bufferButtonRef =
+    useRef<HTMLButtonElement | null>(
+      null
+    );
+
+  const bufferModalRef =
+    useRef<HTMLDivElement | null>(
       null
     );
 
@@ -954,6 +1004,155 @@ const RightSidebarWidgetOne: React.FC<
       });
     }, []);
 
+const updateBufferModalPosition =
+  useCallback(() => {
+    const buttonRect =
+      bufferButtonRef.current?.getBoundingClientRect();
+
+    const widgetRect =
+      widgetRef.current?.getBoundingClientRect();
+
+    if (!buttonRect || !widgetRect) {
+      return;
+    }
+
+    const viewportWidth =
+      window.innerWidth;
+
+    const viewportHeight =
+      window.innerHeight;
+
+    const modalWidth = Math.min(
+      BUFFER_MODAL_WIDTH,
+      Math.max(
+        0,
+        viewportWidth -
+          BUFFER_MODAL_VIEWPORT_PADDING * 2
+      )
+    );
+
+    const modalHeight = Math.min(
+      BUFFER_MODAL_HEIGHT,
+      Math.max(
+        0,
+        viewportHeight -
+          BUFFER_MODAL_VIEWPORT_PADDING * 2
+      )
+    );
+
+    /*
+     * ------------------------------------------------
+     * 1. Calculate the NORMAL horizontal position.
+     * ------------------------------------------------
+     *
+     * Do NOT apply the manual offset yet.
+     */
+    const preferredLeft =
+      widgetRect.left -
+      modalWidth -
+      BUFFER_MODAL_GAP;
+
+    const rightSideLeft =
+      widgetRect.right +
+      BUFFER_MODAL_GAP;
+
+    const canFitOnLeft =
+      preferredLeft >=
+      BUFFER_MODAL_VIEWPORT_PADDING;
+
+    const canFitOnRight =
+      rightSideLeft +
+        modalWidth <=
+      viewportWidth -
+        BUFFER_MODAL_VIEWPORT_PADDING;
+
+    let baseLeft =
+      preferredLeft;
+
+    if (
+      !canFitOnLeft &&
+      canFitOnRight
+    ) {
+      baseLeft =
+        rightSideLeft;
+    }
+
+    const maximumLeft =
+      Math.max(
+        BUFFER_MODAL_VIEWPORT_PADDING,
+        viewportWidth -
+          modalWidth -
+          BUFFER_MODAL_VIEWPORT_PADDING
+      );
+
+    /*
+     * Clamp only the BASE position.
+     */
+    const clampedBaseLeft =
+      Math.min(
+        Math.max(
+          baseLeft,
+          BUFFER_MODAL_VIEWPORT_PADDING
+        ),
+        maximumLeft
+      );
+
+    /*
+     * ------------------------------------------------
+     * 2. Calculate the NORMAL vertical position.
+     * ------------------------------------------------
+     *
+     * Bottom of modal aligns to the buffer button.
+     * Again, no manual offset yet.
+     */
+    const baseTop =
+      buttonRect.bottom -
+      modalHeight;
+
+    const maximumTop =
+      Math.max(
+        BUFFER_MODAL_VIEWPORT_PADDING,
+        viewportHeight -
+          modalHeight -
+          BUFFER_MODAL_VIEWPORT_PADDING
+      );
+
+    /*
+     * Clamp only the BASE position.
+     */
+    const clampedBaseTop =
+      Math.min(
+        Math.max(
+          baseTop,
+          BUFFER_MODAL_VIEWPORT_PADDING
+        ),
+        maximumTop
+      );
+
+    /*
+     * ------------------------------------------------
+     * 3. Apply MANUAL positioning LAST.
+     * ------------------------------------------------
+     *
+     * These values are intentionally NOT clamped.
+     *
+     * This means changing the constants above
+     * will always visibly reposition the modal.
+     */
+    const left =
+      clampedBaseLeft +
+      BUFFER_MODAL_HORIZONTAL_OFFSET;
+
+    const top =
+      clampedBaseTop +
+      BUFFER_MODAL_VERTICAL_OFFSET;
+
+    setBufferModalPosition({
+      top,
+      left,
+    });
+  }, []);
+
   const closeScheduleModal =
     useCallback(() => {
       setActiveScheduleModal(null);
@@ -964,12 +1163,19 @@ const RightSidebarWidgetOne: React.FC<
       setRepeatModalOpen(false);
     }, []);
 
+  const closeBufferModal =
+    useCallback(() => {
+      setBufferModalOpen(false);
+    }, []);
+
   const openRepeatModal =
     useCallback(() => {
       closeScheduleModal();
+      closeBufferModal();
       updateRepeatModalPosition();
       setRepeatModalOpen(true);
     }, [
+      closeBufferModal,
       closeScheduleModal,
       updateRepeatModalPosition,
     ]);
@@ -1004,11 +1210,48 @@ const RightSidebarWidgetOne: React.FC<
       []
     );
 
+  const openBufferModal =
+    useCallback(() => {
+      closeScheduleModal();
+      closeRepeatModal();
+      updateBufferModalPosition();
+      setBufferModalOpen(true);
+    }, [
+      closeRepeatModal,
+      closeScheduleModal,
+      updateBufferModalPosition,
+    ]);
+
+  const handleBufferButtonClick =
+    useCallback(() => {
+      if (bufferModalOpen) {
+        closeBufferModal();
+        return;
+      }
+
+      openBufferModal();
+    }, [
+      bufferModalOpen,
+      closeBufferModal,
+      openBufferModal,
+    ]);
+
+  const handleBufferSelect =
+    useCallback(
+      (bufferValue: BufferOption) => {
+        setSelectedBuffer(bufferValue);
+        setBufferModalOpen(false);
+      },
+      []
+    );
+
   const openScheduleModal =
     useCallback(
       (
         target: ScheduleModalTarget
       ) => {
+        closeBufferModal();
+
         if (
           target === "startTime" ||
           target === "endTime"
@@ -1023,6 +1266,7 @@ const RightSidebarWidgetOne: React.FC<
         setActiveScheduleModal(target);
       },
       [
+        closeBufferModal,
         updateDateTimeModalPosition,
         updateTimeModalPosition,
       ]
@@ -1374,6 +1618,7 @@ const RightSidebarWidgetOne: React.FC<
 
         closeScheduleModal();
         closeRepeatModal();
+        closeBufferModal();
 
         if (
           timeButtonsRevealTimeoutRef.current
@@ -1428,6 +1673,7 @@ const RightSidebarWidgetOne: React.FC<
       },
       [
         allDay,
+        closeBufferModal,
         closeRepeatModal,
         closeScheduleModal,
         triggerTimeButtonsReveal,
@@ -1781,6 +2027,90 @@ const RightSidebarWidgetOne: React.FC<
   }, [
     repeatModalOpen,
     updateRepeatModalPosition,
+  ]);
+
+  useEffect(() => {
+    if (!bufferModalOpen) {
+      return;
+    }
+
+    const handleBufferDocumentPointerDown = (
+      event: PointerEvent
+    ) => {
+      const target = event.target;
+
+      if (!(target instanceof Node)) {
+        return;
+      }
+
+      const clickedButton =
+        bufferButtonRef.current?.contains(
+          target
+        ) ?? false;
+
+      const clickedModal =
+        bufferModalRef.current?.contains(
+          target
+        ) ?? false;
+
+      if (clickedButton || clickedModal) {
+        return;
+      }
+
+      closeBufferModal();
+    };
+
+    document.addEventListener(
+      "pointerdown",
+      handleBufferDocumentPointerDown
+    );
+
+    return () => {
+      document.removeEventListener(
+        "pointerdown",
+        handleBufferDocumentPointerDown
+      );
+    };
+  }, [
+    bufferModalOpen,
+    closeBufferModal,
+  ]);
+
+  useEffect(() => {
+    if (!bufferModalOpen) {
+      return;
+    }
+
+    const handleBufferWindowChange = () => {
+      updateBufferModalPosition();
+    };
+
+    window.addEventListener(
+      "resize",
+      handleBufferWindowChange
+    );
+
+    window.addEventListener(
+      "scroll",
+      handleBufferWindowChange,
+      true
+    );
+
+    return () => {
+      window.removeEventListener(
+        "resize",
+        handleBufferWindowChange
+      );
+
+      window.removeEventListener(
+        "scroll",
+        handleBufferWindowChange,
+        true
+      );
+    };
+  }, [
+    bufferModalOpen,
+    updateBufferModalPosition,
   ]);
 
   useEffect(() => {
@@ -2196,10 +2526,13 @@ const RightSidebarWidgetOne: React.FC<
 
           {!repeatLayoutExpanded && (
             <button
+              ref={bufferButtonRef}
               type="button"
               disabled={allDay}
               aria-hidden={allDay}
               tabIndex={allDay ? -1 : 0}
+              aria-haspopup="dialog"
+              aria-expanded={bufferModalOpen}
               className={`${
                 styles.widgetFooterButton
               } ${
@@ -2209,8 +2542,9 @@ const RightSidebarWidgetOne: React.FC<
                   ? styles.widgetHiddenWhenAllDay
                   : ""
               }`}
+              onClick={handleBufferButtonClick}
             >
-              Add a buffer
+              {selectedBuffer ?? "Add a buffer"}
             </button>
           )}
         </div>
@@ -2317,6 +2651,15 @@ const RightSidebarWidgetOne: React.FC<
         onClose={closeRepeatModal}
         onSelect={handleRepeatSelect}
         onCustomSave={handleCustomRepeatSave}
+      />
+
+      <AddBufferModal
+        isOpen={bufferModalOpen}
+        position={bufferModalPosition}
+        modalRef={bufferModalRef}
+        value={selectedBuffer}
+        onClose={closeBufferModal}
+        onSelect={handleBufferSelect}
       />
     </>
   );

@@ -17,6 +17,7 @@ import EventRepeatModal, {
   type Weekday,
 } from "@/components/modals/EventRepeatModal/EventRepeatModal";
 import AddBufferModal, {
+  AdvancedBuffers,
   type BufferOption,
 } from "@/components/modals/AddBufferModal/AddBufferModal";
 import styles from "./RightSidebarWidgetOne.module.css";
@@ -87,7 +88,7 @@ const BUFFER_MODAL_VIEWPORT_PADDING = 8;
  *   positive = lower
  */
 const BUFFER_MODAL_HORIZONTAL_OFFSET = -12;
-const BUFFER_MODAL_VERTICAL_OFFSET = 192;
+const BUFFER_MODAL_VERTICAL_OFFSET = 185;
 
 /*
  * Position tuning for the repeat modal.
@@ -159,6 +160,7 @@ const formatCustomRepeatSummary = (
     months: "month",
     years: "year",
   };
+
 
   const frequency =
     settings.interval === 1
@@ -484,6 +486,13 @@ const RightSidebarWidgetOne: React.FC<
     selectedBuffer,
     setSelectedBuffer,
   ] = useState<BufferOption | null>(null);
+
+  // Advanced buffers belong to the sidebar component, not a formatter.
+  const [advancedBuffers, setAdvancedBuffers] =
+    useState<AdvancedBuffers>({
+      before: null,
+      after: null,
+    });
 
   /*
    * Mirrors the All day state synchronously so a blur event
@@ -1134,18 +1143,24 @@ const updateBufferModalPosition =
      * 3. Apply MANUAL positioning LAST.
      * ------------------------------------------------
      *
-     * These values are intentionally NOT clamped.
-     *
-     * This means changing the constants above
-     * will always visibly reposition the modal.
+     * Keep user-supplied offsets, but clamp the final result
+     * so the entire modal stays visible in the viewport.
      */
-    const left =
-      clampedBaseLeft +
-      BUFFER_MODAL_HORIZONTAL_OFFSET;
+    const left = Math.min(
+      Math.max(
+        clampedBaseLeft + BUFFER_MODAL_HORIZONTAL_OFFSET,
+        BUFFER_MODAL_VIEWPORT_PADDING
+      ),
+      maximumLeft
+    );
 
-    const top =
-      clampedBaseTop +
-      BUFFER_MODAL_VERTICAL_OFFSET;
+    const top = Math.min(
+      Math.max(
+        clampedBaseTop + BUFFER_MODAL_VERTICAL_OFFSET,
+        BUFFER_MODAL_VIEWPORT_PADDING
+      ),
+      maximumTop
+    );
 
     setBufferModalPosition({
       top,
@@ -2658,8 +2673,10 @@ const updateBufferModalPosition =
         position={bufferModalPosition}
         modalRef={bufferModalRef}
         value={selectedBuffer}
-        onClose={closeBufferModal}
         onSelect={handleBufferSelect}
+        onClose={closeBufferModal}
+        initialAdvancedBuffers={advancedBuffers}
+        onSaveAdvanced={setAdvancedBuffers}
       />
     </>
   );

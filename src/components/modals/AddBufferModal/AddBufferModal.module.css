@@ -1,470 +1,420 @@
-/* ========================================
-   ADD A BUFFER — ANCHORED FLOATING MENU
-   The menu is rendered into document.body using createPortal.
-   The inline top/left values are VIEWPORT coordinates.
-   ======================================== */
+.bufferOverlay {
+  --surface: #20222e;
+  --field: #272935;
+  --text: #d9dbe2;
+  --muted: #979ba9;
+  --border: #444754;
+  --blue: #3266e3;
 
-.modal {
-  position: fixed;
-  z-index: 100000;
-  width: min(341px, calc(100vw - 16px));
-  max-height: calc(100dvh - 16px);
-  overflow-x: hidden;
-  overflow-y: auto;
-  box-sizing: border-box;
-  padding: 16px 16px 12px;
-
-  /* Shared glass styling is defined below for both buffer dialogs. */
-  transform-origin: top right;
-  animation: bufferMenuIn 140ms ease-out;
-}
-
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 24px;
-  margin-bottom: 10px;
-}
-
-.title {
-  min-width: 0;
-  margin: 0;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 22px;
-  color: #ececf1;
-}
-
-.closeButton,
-.advancedCloseButton {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 24px;
-  height: 24px;
-  margin: 0;
-  padding: 0;
-  color: #989ba8;
-  background: transparent;
-  border: 0;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: color 120ms ease, background-color 120ms ease;
-}
-
-.closeButton:hover,
-.advancedCloseButton:hover {
-  color: aliceblue;
-  background-color: rgba(240, 248, 255, 0.075);
-}
-
-.closeButton:active,
-.advancedCloseButton:active {
-  background-color: rgba(240, 248, 255, 0.045);
-}
-
-.closeIcon {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-}
-
-.optionList {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.optionButton {
-  display: flex;
-  width: 100%;
-  min-height: 29px;
-  align-items: center;
-  padding: 5px 10px;
-  text-align: left;
-  background: transparent;
-  color: #d0d1d9;
-  border: 0;
-  border-radius: 6px;
-  font: inherit;
-  font-size: 13px;
-  line-height: 19px;
-  cursor: pointer;
-  transition: color 120ms ease, background-color 120ms ease;
-}
-
-.optionButton:hover {
-  color: aliceblue;
-  background-color: rgba(240, 248, 255, 0.075);
-}
-
-.selectedOption,
-.selectedOption:hover {
-  color: #fff;
-  background: #2f80ed;
-}
-
-/* "None" uses the same text colour as every other duration option.
-   Its original no-op behaviour is preserved. */
-.nonFunctionalButton {
-  color: #d0d1d9;
-  cursor: default;
-}
-
-.advancedButton {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  gap: 2px;
-  margin: 10px 0 0;
-  padding: 8px 10px;
-  text-align: left;
-  background: transparent;
-  border: 0;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background-color 130ms ease;
-}
-
-.advancedButton:hover {
-  background-color: rgba(240, 248, 255, 0.075);
-}
-
-.advancedTitle {
-  font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 19px;
-  color: #e1e1e7;
-}
-
-.advancedSubtitle {
-  font: inherit;
-  font-size: 12px;
-  line-height: 17px;
-  color: #9295a3;
-}
-
-/* ========================================
-   ADVANCED BUFFERS — BACKDROP
-   ======================================== */
-
-.advancedOverlay {
   position: fixed;
   inset: 0;
-  z-index: 100001;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  box-sizing: border-box;
-  padding: 16px;
-  background: rgba(0, 0, 0, 0.38);
-  animation: advancedOverlayIn 140ms ease-out;
+  z-index: 10001;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: rgb(7 8 13 / 62%);
 }
 
-/* ========================================
-   ADVANCED BUFFERS — MODAL
-   ======================================== */
-
-.advancedDialog {
-  position: relative;
-  width: min(453px, 100%);
-  min-height: 335px;
-  max-height: calc(100dvh - 32px);
+.bufferOverlay *,
+.bufferOverlay *::before,
+.bufferOverlay *::after,
+.menu,
+.menu * {
   box-sizing: border-box;
-  padding: 18px 19px 20px;
-  overflow-x: hidden;
+}
+
+.bufferOverlay [data-buffer-ui="dialog"] {
+  width: min(452px, 100%);
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
   overflow-y: auto;
-  /* Shared glass styling is defined below for both buffer dialogs. */
-  animation: advancedDialogIn 140ms ease-out;
-}
-
-/* ========================================
-   SHARED GLASS SURFACE — BOTH MODALS
-   Mirrors the Repeat modal's translucent/blurred treatment.
-
-   If the repeat-* variables are global, their values are reused.
-   Otherwise the fallbacks below keep both dialogs consistent.
-   ======================================== */
-.modal,
-.advancedDialog {
   overscroll-behavior: contain;
-  pointer-events: auto;
-  background-color: var(--repeat-modal-background, rgba(35, 37, 49, 0.5));
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
-  border: 1px solid var(--repeat-modal-border, rgba(240, 248, 255, 0.12));
-  border-radius: 6px;
-  box-shadow:
-    inset 0 0 0 1000px var(--repeat-modal-inset-overlay, rgba(35, 37, 49, 0.015)),
-    var(--repeat-modal-shadow, 0 18px 45px rgba(0, 0, 0, 0.28));
-  color: var(--repeat-modal-text, rgba(240, 248, 255, 0.88));
-  font-family:
-    Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  user-select: none;
-}
-
-.advancedDialogHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 22px;
-}
-
-.advancedDialogTitle {
-  min-width: 0;
-  margin: 0;
-  color: #ececf1;
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 22px;
-  letter-spacing: -0.01em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.advancedCloseButton {
-  margin: -2px -3px 0 0;
-}
-
-.advancedDescription {
-  margin: 5px 20px 24px 0;
-  color: #9295a3;
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 18px;
-  letter-spacing: 0;
-}
-
-.advancedBufferSections {
-  display: flex;
-  flex-direction: column;
-}
-
-.advancedBufferSection {
-  position: relative;
-  padding: 9px 0 12px;
-}
-
-.advancedBufferSection + .advancedBufferSection {
-  /* Spacing only: no horizontal divider. */
-  padding-top: 17px;
-}
-
-.advancedBufferLabel {
-  margin-bottom: 11px;
-  color: #e1e1e7;
-  font-size: 15px;
-  font-weight: 450;
-  line-height: 22px;
-}
-
-.advancedAddButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 27px;
-  margin: 0;
-  padding: 2px 4px 2px 0;
-  color: #858896;
-  background: transparent;
-  border: 0;
-  border-radius: 4px;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 21px;
+  padding: 16px 19px 20px;
+  border: 1px solid #3a3d4d;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 35% 48%, #252937, var(--surface) 74%);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 32%);
+  color-scheme: dark;
+  color: var(--text);
+  font: 13px/1.4 Inter, system-ui, sans-serif;
   text-align: left;
-  cursor: pointer;
-  transition: color 130ms ease, background-color 130ms ease;
 }
 
-.advancedPlus {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 15px;
-  height: 21px;
-  flex-shrink: 0;
+.bufferOverlay [data-buffer-ui="dialog"] :is(button, input, select, a) {
   color: inherit;
-  font-size: 20px;
-  font-weight: 350;
-  line-height: 21px;
-  transition: color 130ms ease;
-  padding-bottom: 2px;
+  font: inherit;
 }
 
-.advancedAddButton:hover,
-.advancedAddButton:hover .advancedPlus {
-  color: aliceblue;
-}
-
-.advancedAddButton:active {
-  color: rgba(240, 248, 255, 0.75);
-}
-
-.advancedDurationPicker {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  width: min(190px, 100%);
-  max-height: 190px;
-  margin-top: 8px;
-  padding: 5px;
-  overflow-y: auto;
-  background: rgba(30, 32, 43, 0.96);
-  border: 1px solid rgba(240, 248, 255, 0.13);
-  border-radius: 7px;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.2);
-}
-
-.advancedDurationOption {
-  width: 100%;
-  min-height: 28px;
-  padding: 4px 9px;
-  color: #d9dbe3;
-  background: transparent;
+.bufferOverlay [data-buffer-ui="dialog"] button {
+  padding: 0;
   border: 0;
-  border-radius: 5px;
-  font: inherit;
-  font-size: 13px;
-  line-height: 20px;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 110ms ease, color 110ms ease;
-}
-
-.advancedDurationOption:hover {
-  color: aliceblue;
-  background-color: rgba(240, 248, 255, 0.085);
-}
-
-.advancedDurationSelected,
-.advancedDurationSelected:hover {
-  color: #fff;
-  background: #2f80ed;
-}
-
-.advancedFooter {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 8px;
-  margin-top: 20px;
-}
-
-.advancedCancelButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 90px;
-  height: 34px;
-  padding: 0 12px;
-  color: #d0d1d9;
   background: transparent;
-  border: 1px solid #393c4c;
-  border-radius: 7px;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 550;
   cursor: pointer;
-  transition: border-color 130ms ease, color 130ms ease, background-color 130ms ease;
 }
 
-.advancedCancelButton:hover {
-  border-color: aliceblue;
-  color: aliceblue;
-  background-color: rgba(240, 248, 255, 0.025);
-}
-
-.advancedCancelButton:active {
-  background-color: rgba(240, 248, 255, 0.055);
-}
-
-.advancedSaveButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 90px;
-  height: 34px;
-  padding: 0 12px;
-  color: #fff;
-  background-color: #3568e8;
-  border: 1px solid transparent;
-  border-radius: 7px;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 550;
-  cursor: pointer;
-  opacity: 1;
-  transition: opacity 130ms ease, background-color 130ms ease;
-}
-
-.advancedSaveButton:hover { opacity: 0.82; }
-.advancedSaveButton:active { opacity: 0.7; }
-
-.closeButton:focus-visible,
-.optionButton:focus-visible,
-.advancedButton:focus-visible,
-.advancedCloseButton:focus-visible,
-.advancedAddButton:focus-visible,
-.advancedDurationOption:focus-visible,
-.advancedCancelButton:focus-visible,
-.advancedSaveButton:focus-visible {
-  outline: 2px solid rgba(47, 128, 237, 0.9);
+.bufferOverlay [data-buffer-ui="dialog"] :is(button, input, select, a):focus-visible,
+.menu button:focus-visible {
+  outline: 2px solid #80a6ff;
   outline-offset: 2px;
 }
 
-@keyframes bufferMenuIn {
-  from { opacity: 0; transform: translateY(3px); }
-  to { opacity: 1; transform: translateY(0); }
+.bufferOverlay :is(
+  [data-buffer-ui="header"],
+  [data-buffer-ui="section-header"],
+  [data-buffer-ui="row"],
+  [data-buffer-ui="route-heading"]
+) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
-@keyframes advancedOverlayIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+.bufferOverlay [data-buffer-ui="dialog"] :is(h2, h3) {
+  margin: 0;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 20px;
+  overflow-wrap: anywhere;
 }
 
-@keyframes advancedDialogIn {
-  from { opacity: 0; transform: translateY(4px) scale(0.99); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+.bufferOverlay [data-buffer-ui="header"] h2:focus {
+  outline: none;
 }
 
-@media (max-width: 480px) {
-  .modal {
-    max-height: calc(100dvh - 16px);
+.bufferOverlay [data-buffer-ui="header"] [data-buffer-ui="close"] {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin-right: -5px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 19px;
+  line-height: 1;
+}
+
+.bufferOverlay [data-buffer-ui="description"] {
+  max-width: 374px;
+  margin: 2px 0 28px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.bufferOverlay [data-buffer-ui="sections"] {
+  display: grid;
+  gap: 28px;
+}
+
+.bufferOverlay [data-buffer-ui="sections"] section {
+  min-width: 0;
+}
+
+.bufferOverlay [data-buffer-ui="section-header"] {
+  min-height: 24px;
+}
+
+.bufferOverlay [data-buffer-ui="dialog"] :is([data-buffer-ui="quiet"], [data-buffer-ui="add"]) {
+  padding: 3px 0;
+  color: var(--muted);
+}
+
+.bufferOverlay [data-buffer-ui="dialog"] [data-buffer-ui="add"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  margin-top: 8px;
+}
+
+.bufferOverlay [data-buffer-ui="add"] span {
+  font-size: 15px;
+}
+
+.bufferOverlay [data-buffer-ui="dialog"] :is([data-buffer-ui="quiet"], [data-buffer-ui="add"]):hover {
+  color: var(--text);
+}
+
+.bufferOverlay [data-buffer-ui="card"] {
+  margin-top: 16px;
+  padding: 15px 12px 16px;
+  border-radius: 8px;
+  background: linear-gradient(105deg, #292b38 5%, #2b2f3c 48%, #272935 100%);
+}
+
+.bufferOverlay [data-buffer-ui="row"] {
+  min-height: 34px;
+  font-weight: 500;
+}
+
+.bufferOverlay [data-buffer-ui="row"] + [data-buffer-ui="row"] {
+  margin-top: 14px;
+}
+
+.bufferOverlay [data-buffer-ui="dialog"] :is(
+  [data-buffer-ui="title-field"],
+  [data-buffer-ui="select"] select,
+  [data-buffer-ui="locations"] input
+) {
+  min-width: 0;
+  min-height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--field);
+}
+
+.bufferOverlay [data-buffer-ui="title-field"] {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: min(170px, 65%);
+  height: 34px;
+  padding: 0 10px;
+}
+
+.bufferOverlay [data-buffer-ui="title-field"] span {
+  font-size: 11px;
+}
+
+.bufferOverlay [data-buffer-ui="title-field"] input {
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.bufferOverlay [data-buffer-ui="duration"],
+.bufferOverlay [data-buffer-ui="duration"] label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bufferOverlay [data-buffer-ui="duration"] {
+  gap: 9px;
+}
+
+.bufferOverlay [data-buffer-ui="select"] {
+  position: relative;
+}
+
+.bufferOverlay [data-buffer-ui="select"] select {
+  display: block;
+  width: 60px;
+  padding: 0 21px 0 10px;
+  appearance: none;
+  cursor: pointer;
+}
+
+.bufferOverlay [data-buffer-ui="duration"] label:last-child select {
+  width: 68px;
+}
+
+.bufferOverlay [data-buffer-ui="select"]::after {
+  content: "";
+  position: absolute;
+  top: 13px;
+  right: 12px;
+  width: 5px;
+  height: 5px;
+  border: solid #b4b7c2;
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.bufferOverlay [data-buffer-ui="route-heading"] {
+  min-height: 20px;
+  margin: 20px 0 22px;
+}
+
+.bufferOverlay [data-buffer-ui="maps"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 10px;
+  color: #a1a4af;
+  font-size: 10px;
+}
+
+.bufferOverlay [data-buffer-ui="maps"] i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: radial-gradient(circle, #38435a 0 23%, transparent 25%),
+    conic-gradient(#34a853 0 35%, #fbbc04 35% 53%, #4285f4 53% 80%, #ea4335 80%);
+}
+
+.bufferOverlay [data-buffer-ui="locations"] {
+  position: relative;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: center;
+  gap: 21px 12px;
+}
+
+.bufferOverlay [data-buffer-ui="locations"]::before {
+  content: "";
+  position: absolute;
+  top: 34px;
+  left: 6px;
+  width: 4px;
+  height: 21px;
+  background: radial-gradient(circle, #666b7b 1.5px, transparent 2px)
+    center top / 4px 7px repeat-y;
+}
+
+.bufferOverlay [data-buffer-ui="origin"] {
+  justify-self: center;
+  width: 11px;
+  height: 11px;
+  border: 2px solid #959ba8;
+  border-radius: 50%;
+}
+
+.bufferOverlay [data-buffer-ui="locations"] svg[data-buffer-ui="pin"] {
+  display: block;
+  justify-self: center;
+  width: 14px;
+  height: 17px;
+  max-width: 14px;
+  max-height: 17px;
+  fill: none;
+  stroke: #417dff;
+}
+
+.bufferOverlay [data-buffer-ui="locations"] input {
+  width: 100%;
+  padding: 0 10px;
+}
+
+.bufferOverlay [data-buffer-ui="card"] input::placeholder {
+  color: #818592;
+  opacity: 1;
+}
+
+.bufferOverlay :is([data-buffer-ui="eta-action"], [data-buffer-ui="footer"]) {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.bufferOverlay [data-buffer-ui="eta-action"] {
+  margin-top: 37px;
+}
+
+.bufferOverlay [data-buffer-ui="footer"] {
+  gap: 8px;
+  margin-top: 30px;
+}
+
+.bufferOverlay [data-buffer-ui="dialog"] [data-buffer-ui="action"] {
+  display: inline-grid;
+  place-items: center;
+  min-width: 90px;
+  min-height: 34px;
+  padding: 5px 14px;
+  border: 1px solid #393c4d;
+  border-radius: 6px;
+  background: transparent;
+  text-decoration: none;
+}
+
+.bufferOverlay [data-buffer-ui="dialog"] [data-buffer-ui="action"]:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.bufferOverlay [data-buffer-ui="footer"] [data-buffer-ui="action"] {
+  font-weight: 600;
+}
+
+.bufferOverlay [data-buffer-ui="dialog"] [data-primary] {
+  border-color: transparent;
+  background: var(--blue);
+  color: #fff;
+}
+
+.bufferOverlay [data-buffer-ui="dialog"] [data-primary]:hover {
+  background: #4074f0;
+}
+
+.bufferOverlay [data-buffer-ui="dialog"] :is(
+  [data-buffer-ui="close"],
+  [data-buffer-ui="action"]:not([data-primary]):not(:disabled)
+):hover {
+  background: rgb(255 255 255 / 6%);
+}
+
+.menu {
+  position: fixed;
+  z-index: 10000;
+  display: grid;
+  width: min(252px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid #3a3d4d;
+  border-radius: 10px;
+  background: #20222e;
+  box-shadow: 0 8px 32px rgb(0 0 0 / 35%);
+  color: #d9dbe2;
+  font: 13px/1.4 Inter, system-ui, sans-serif;
+}
+
+.menu header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.menu h2 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.menu button {
+  padding: 6px 9px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu button:hover {
+  background: rgb(255 255 255 / 6%);
+}
+
+.menu button[aria-pressed="true"] {
+  background: #2c3653;
+  color: #b7ceff;
+}
+
+@media (max-width: 380px) {
+  .bufferOverlay [data-buffer-ui="dialog"] {
+    padding-inline: 14px;
   }
-  .advancedOverlay { padding: 12px; }
-  .advancedDialog {
-    width: 100%;
-    min-height: 0;
-    max-height: calc(100dvh - 24px);
-    padding: 18px 17px;
+
+  .bufferOverlay [data-buffer-ui="card"] {
+    padding-inline: 10px;
   }
-  .advancedDescription { margin-right: 0; }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .modal,
-  .advancedOverlay,
-  .advancedDialog { animation: none; }
+  .bufferOverlay [data-buffer-ui="row"] {
+    flex-wrap: wrap;
+    gap: 5px 10px;
+  }
 
-  .closeButton,
-  .optionButton,
-  .advancedButton,
-  .advancedCloseButton,
-  .advancedAddButton,
-  .advancedPlus,
-  .advancedDurationOption,
-  .advancedCancelButton,
-  .advancedSaveButton { transition: none; }
+  .bufferOverlay [data-buffer-ui="duration"] {
+    gap: 5px;
+  }
+
+  .bufferOverlay [data-buffer-ui="duration"] label select {
+    width: 51px;
+  }
 }

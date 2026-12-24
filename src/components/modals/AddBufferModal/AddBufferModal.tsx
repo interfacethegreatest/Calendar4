@@ -5,6 +5,10 @@ import type { ReactNode, RefObject } from "react";
 import { createPortal } from "react-dom";
 import styles from "./AddBufferModal.module.css";
 
+/* ==================================================
+   Buffer duration options
+   ================================================== */
+
 const durations = [
   { label: "15 minutes", minutes: 15 },
   { label: "30 minutes", minutes: 30 },
@@ -16,10 +20,18 @@ const durations = [
 ] as const;
 
 const sides = ["before", "after"] as const;
+
 type Side = (typeof sides)[number];
 
+/* ==================================================
+   Types
+   ================================================== */
+
 export type BufferOption = (typeof durations)[number]["label"];
-export type AdvancedBuffers = Record<Side, BufferOption | null>;
+
+export type AdvancedBuffers = Record<Side, BufferOption | null> & {
+  color?: string;
+};
 
 export type BufferDetails = {
   title: string;
@@ -32,21 +44,39 @@ export type AdvancedBufferDetails = Record<Side, BufferDetails | null>;
 
 type Props = {
   isOpen: boolean;
-  position: { top: number; left: number };
+
+  position: {
+    top: number;
+    left: number;
+  };
+
   modalRef: RefObject<HTMLDivElement | null>;
+
   value: BufferOption | null;
+
   onSelect: (value: BufferOption) => void;
+
   onClose: () => void;
+
   eventTitle?: string;
+
   initialAdvancedBuffers?: AdvancedBuffers;
+
   initialAdvancedDetails?: AdvancedBufferDetails;
+
   onSaveAdvanced?: (
     buffers: AdvancedBuffers,
     details: AdvancedBufferDetails,
   ) => void;
 };
 
-function newBuffer(duration: BufferOption = "30 minutes"): BufferDetails {
+/* ==================================================
+   Create a new buffer
+   ================================================== */
+
+function newBuffer(
+  duration: BufferOption = "30 minutes",
+): BufferDetails {
   return {
     title: "Buffer",
     duration,
@@ -54,6 +84,10 @@ function newBuffer(duration: BufferOption = "30 minutes"): BufferDetails {
     endLocation: "",
   };
 }
+
+/* ==================================================
+   Buffer editor fields
+   ================================================== */
 
 function BufferFields({
   side,
@@ -65,9 +99,13 @@ function BufferFields({
   onChange: (buffer: BufferDetails) => void;
 }) {
   const id = useId();
+
   const minutes =
-    durations.find(({ label }) => label === buffer.duration)?.minutes ?? 30;
+    durations.find(({ label }) => label === buffer.duration)?.minutes ??
+    30;
+
   const hours = Math.floor(minutes / 60);
+
   const minuteOptions = durations.filter(
     (option) => Math.floor(option.minutes / 60) === hours,
   );
@@ -76,15 +114,29 @@ function BufferFields({
     const options = durations.filter(
       (option) => Math.floor(option.minutes / 60) === nextHours,
     );
+
     const next =
-      options.find((option) => option.minutes % 60 === minutes % 60) ??
-      options[0];
-    if (next) onChange({ ...buffer, duration: next.label });
+      options.find(
+        (option) => option.minutes % 60 === minutes % 60,
+      ) ?? options[0];
+
+    if (next) {
+      onChange({
+        ...buffer,
+        duration: next.label,
+      });
+    }
   }
 
   const origin = buffer.startLocation.trim();
+
   const destination = buffer.endLocation.trim();
-  const route = new URLSearchParams({ api: "1", origin, destination });
+
+  const route = new URLSearchParams({
+    api: "1",
+    origin,
+    destination,
+  });
 
   return (
     <div
@@ -92,40 +144,66 @@ function BufferFields({
       role="group"
       aria-label={`Buffer ${side} details`}
     >
+      {/* Buffer title */}
+
       <div data-buffer-ui="row">
-        <label htmlFor={`${id}-title`}>Title</label>
+        <label htmlFor={`${id}-title`}>
+          Title
+        </label>
+
         <div data-buffer-ui="title-field">
           <span aria-hidden="true">⏰</span>
+
           <input
             id={`${id}-title`}
             value={buffer.title}
             placeholder="Buffer"
             onChange={(event) =>
-              onChange({ ...buffer, title: event.target.value })
+              onChange({
+                ...buffer,
+                title: event.target.value,
+              })
             }
           />
         </div>
       </div>
 
-      <div data-buffer-ui="row" role="group" aria-label="Duration">
+      {/* Buffer duration */}
+
+      <div
+        data-buffer-ui="row"
+        role="group"
+        aria-label="Duration"
+      >
         <span>Duration</span>
+
         <div data-buffer-ui="duration">
+          {/* Hours */}
+
           <label>
             <span data-buffer-ui="select">
               <select
                 aria-label={`Buffer ${side} hours`}
                 value={hours}
-                onChange={(event) => changeHours(Number(event.target.value))}
+                onChange={(event) =>
+                  changeHours(Number(event.target.value))
+                }
               >
                 {[0, 1, 2].map((hour) => (
-                  <option key={hour} value={hour}>
+                  <option
+                    key={hour}
+                    value={hour}
+                  >
                     {hour}
                   </option>
                 ))}
               </select>
             </span>
+
             <span>hr</span>
           </label>
+
+          {/* Minutes */}
 
           <label>
             <span data-buffer-ui="select">
@@ -136,39 +214,63 @@ function BufferFields({
                   const option = minuteOptions.find(
                     ({ label }) => label === event.target.value,
                   );
-                  if (option) onChange({ ...buffer, duration: option.label });
+
+                  if (option) {
+                    onChange({
+                      ...buffer,
+                      duration: option.label,
+                    });
+                  }
                 }}
               >
                 {minuteOptions.map(({ label, minutes }) => (
-                  <option key={label} value={label}>
+                  <option
+                    key={label}
+                    value={label}
+                  >
                     {minutes % 60}
                   </option>
                 ))}
               </select>
             </span>
+
             <span>min</span>
           </label>
         </div>
       </div>
 
+      {/* Travel ETA */}
+
       <div data-buffer-ui="route-heading">
         <span>Travel ETA</span>
+
         <span data-buffer-ui="maps">
           <i aria-hidden="true" />
+
           Google Maps
         </span>
       </div>
 
+      {/* Starting and final locations */}
+
       <div data-buffer-ui="locations">
-        <span data-buffer-ui="origin" aria-hidden="true" />
+        <span
+          data-buffer-ui="origin"
+          aria-hidden="true"
+        />
+
         <input
           aria-label={`Buffer ${side} starting location`}
           placeholder="Add starting location"
           value={buffer.startLocation}
           onChange={(event) =>
-            onChange({ ...buffer, startLocation: event.target.value })
+            onChange({
+              ...buffer,
+              startLocation: event.target.value,
+            })
           }
         />
+
         <svg
           data-buffer-ui="pin"
           aria-hidden="true"
@@ -179,18 +281,31 @@ function BufferFields({
           stroke="#417dff"
           strokeWidth="1.7"
         >
-          <path d="M8 18s5-6 5-11a5 5 0 0 0-10 0c0 5 5 11 5 11Z" />
-          <circle cx="8" cy="7" r="1.5" />
+          <path
+            d="M8 18s5-6 5-11a5 5 0 0 0-10 0c0 5 5 11 5 11Z"
+          />
+
+          <circle
+            cx="8"
+            cy="7"
+            r="1.5"
+          />
         </svg>
+
         <input
           aria-label={`Buffer ${side} final location`}
           placeholder="Add final location"
           value={buffer.endLocation}
           onChange={(event) =>
-            onChange({ ...buffer, endLocation: event.target.value })
+            onChange({
+              ...buffer,
+              endLocation: event.target.value,
+            })
           }
         />
       </div>
+
+      {/* Get ETA button */}
 
       <div data-buffer-ui="eta-action">
         {origin && destination ? (
@@ -204,7 +319,11 @@ function BufferFields({
             Get ETA
           </a>
         ) : (
-          <button type="button" data-buffer-ui="action" disabled>
+          <button
+            type="button"
+            data-buffer-ui="action"
+            disabled
+          >
             Get ETA
           </button>
         )}
@@ -212,6 +331,10 @@ function BufferFields({
     </div>
   );
 }
+
+/* ==================================================
+   Main AddBufferModal component
+   ================================================== */
 
 export default function AddBufferModal({
   isOpen,
@@ -226,53 +349,119 @@ export default function AddBufferModal({
   onSaveAdvanced,
 }: Props) {
   const id = useId();
+
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const [view, setView] = useState<"menu" | "manage" | "editor">("menu");
-  const [saved, setSaved] = useState<AdvancedBufferDetails>(() => {
-    if (initialAdvancedDetails) return initialAdvancedDetails;
-    const before = initialAdvancedBuffers?.before;
-    const after = initialAdvancedBuffers?.after;
-    return {
-      before: before ? newBuffer(before) : null,
-      after: after ? newBuffer(after) : null,
-    };
-  });
+
+  /* ==================================================
+     Modal views
+     ================================================== */
+
+  const [view, setView] = useState<
+    "menu" | "manage" | "editor"
+  >("menu");
+
+  /* ==================================================
+     Saved buffer state
+     ================================================== */
+
+  const [saved, setSaved] = useState<AdvancedBufferDetails>(
+    () => {
+      if (initialAdvancedDetails) {
+        return initialAdvancedDetails;
+      }
+
+      const before = initialAdvancedBuffers?.before;
+      const after = initialAdvancedBuffers?.after;
+
+      return {
+        before: before ? newBuffer(before) : null,
+        after: after ? newBuffer(after) : null,
+      };
+    },
+  );
+
   const [draft, setDraft] = useState(saved);
-  const [returnSide, setReturnSide] = useState<Side | null>(null);
+
+  /* ==================================================
+     Colour picker state
+     ================================================== */
+
+  const [savedColor, setSavedColor] = useState("#039be5");
+
+  const [draftColor, setDraftColor] = useState(savedColor);
+
+  /* ==================================================
+     Modal navigation state
+     ================================================== */
+
+  const [returnSide, setReturnSide] = useState<Side | null>(
+    null,
+  );
+
   const dialogOpen = isOpen && view !== "menu";
+
+  /* ==================================================
+     Reset modal when closed
+     ================================================== */
 
   useEffect(() => {
     if (!isOpen) {
       setView("menu");
       setReturnSide(null);
+
       return;
     }
 
     const opener = document.activeElement;
+
     return () => {
-      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+      if (
+        opener instanceof HTMLElement &&
+        opener.isConnected
+      ) {
+        opener.focus();
+      }
     };
   }, [isOpen]);
 
+  /* ==================================================
+     Prevent background scrolling
+     ================================================== */
+
   useEffect(() => {
     if (!dialogOpen) return;
+
     const previousOverflow = document.body.style.overflow;
+
     document.body.style.overflow = "hidden";
+
     return () => {
       document.body.style.overflow = previousOverflow;
     };
   }, [dialogOpen]);
 
+  /* ==================================================
+     Manage keyboard focus
+     ================================================== */
+
   useEffect(() => {
     if (!dialogOpen) return;
+
     const trigger =
       view === "manage" && returnSide
         ? modalRef.current?.querySelector<HTMLButtonElement>(
             `[data-side="${returnSide}"]`,
           )
         : null;
-    (trigger ?? titleRef.current)?.focus({ preventScroll: true });
+
+    (trigger ?? titleRef.current)?.focus({
+      preventScroll: true,
+    });
   }, [dialogOpen, modalRef, returnSide, view]);
+
+  /* ==================================================
+     Escape key and keyboard navigation
+     ================================================== */
 
   useEffect(() => {
     if (!isOpen) return;
@@ -282,70 +471,138 @@ export default function AddBufferModal({
 
       if (event.key === "Escape") {
         event.preventDefault();
-        if (view === "editor") setView("manage");
-        else onClose();
+
+        if (view === "editor") {
+          setView("manage");
+        } else {
+          onClose();
+        }
+
         return;
       }
 
-      if (event.key !== "Tab" || !dialogOpen || !modalRef.current) return;
+      if (
+        event.key !== "Tab" ||
+        !dialogOpen ||
+        !modalRef.current
+      ) {
+        return;
+      }
+
       const dialog = modalRef.current;
+
       const controls = dialog.querySelectorAll<HTMLElement>(
         "button:enabled, input:enabled, select:enabled, a[href]",
       );
+
       const first = controls[0];
+
       const last = controls[controls.length - 1];
+
       const active = document.activeElement;
 
       if (!dialog.contains(active)) {
         event.preventDefault();
+
         (event.shiftKey ? last : first)?.focus();
       } else if (
         event.shiftKey &&
         (active === first || active === titleRef.current)
       ) {
         event.preventDefault();
+
         last?.focus();
       } else if (!event.shiftKey && active === last) {
         event.preventDefault();
+
         first?.focus();
       }
     }
 
     document.addEventListener("keydown", handleKey);
-    return () => document.removeEventListener("keydown", handleKey);
+
+    return () => {
+      document.removeEventListener("keydown", handleKey);
+    };
   }, [dialogOpen, isOpen, modalRef, onClose, view]);
 
-  function updateBuffer(side: Side, buffer: BufferDetails | null) {
-    setDraft((current) => ({ ...current, [side]: buffer }));
+  /* ==================================================
+     Update buffer
+     ================================================== */
+
+  function updateBuffer(
+    side: Side,
+    buffer: BufferDetails | null,
+  ) {
+    setDraft((current) => ({
+      ...current,
+      [side]: buffer,
+    }));
   }
+
+  /* ==================================================
+     Open before or after editor
+     ================================================== */
 
   function openEditor(side: Side) {
     setReturnSide(side);
-    setDraft({ ...saved, [side]: saved[side] ?? newBuffer() });
+
+    setDraft({
+      ...saved,
+      [side]: saved[side] ?? newBuffer(),
+    });
+
     setView("editor");
   }
 
+  /* ==================================================
+     Close or cancel
+     ================================================== */
+
   function dismiss() {
-    if (view === "editor") setView("manage");
-    else onClose();
+    if (view === "editor") {
+      setView("manage");
+    } else {
+      onClose();
+    }
   }
+
+  /* ==================================================
+     Save advanced buffers and colour
+     ================================================== */
 
   function save() {
     const details = view === "editor" ? draft : saved;
+
     setSaved(details);
+
+    setSavedColor(draftColor);
+
     onSaveAdvanced?.(
       {
         before: details.before?.duration ?? null,
         after: details.after?.duration ?? null,
+        color: draftColor,
       },
       details,
     );
+
     onClose();
   }
 
-  if (!isOpen || typeof document === "undefined") return null;
+  /* ==================================================
+     Do not render when closed
+     ================================================== */
+
+  if (!isOpen || typeof document === "undefined") {
+    return null;
+  }
 
   let content: ReactNode;
+
+  /* ==================================================
+     First modal — Add a buffer
+     ================================================== */
 
   if (view === "menu") {
     content = (
@@ -354,15 +611,35 @@ export default function AddBufferModal({
         className={styles.menu}
         role="dialog"
         aria-labelledby={`${id}-menu-title`}
-        style={{ top: position.top, left: position.left }}
+        style={{
+          top: position.top,
+          left: position.left,
+        }}
       >
+        {/* Header */}
+
         <header>
-          <h2 id={`${id}-menu-title`}>Add a buffer</h2>
-          <button type="button" aria-label="Close buffer menu" onClick={onClose}>
+          <h2 id={`${id}-menu-title`}>
+            Add a buffer
+          </h2>
+
+          <button
+            type="button"
+            aria-label="Close buffer menu"
+            onClick={onClose}
+          >
             ×
           </button>
         </header>
-        <button type="button">None</button>
+
+        {/* No buffer */}
+
+        <button type="button">
+          None
+        </button>
+
+        {/* Duration options */}
+
         {durations.map(({ label }) => (
           <button
             key={label}
@@ -373,31 +650,71 @@ export default function AddBufferModal({
             {label}
           </button>
         ))}
-        <button type="button" onClick={() => setView("manage")}>
-          Advanced buffers
+
+        <hr />
+
+        {/* Advanced buffers button */}
+
+        <button
+          type="button"
+          className={styles.advancedButton}
+          aria-labelledby={`${id}-advanced-label`}
+          aria-describedby={`${id}-advanced-hint`}
+          onClick={() => {
+            setDraftColor(
+              initialAdvancedBuffers?.color ?? savedColor,
+            );
+
+            setView("manage");
+          }}
+        >
+          <span id={`${id}-advanced-label`}>
+            Advanced buffers
+          </span>
+
+          <span
+            id={`${id}-advanced-hint`}
+            className={styles.advancedHint}
+          >
+            Change title, ETAs, &amp; more
+          </span>
         </button>
       </div>
     );
   } else {
+    /* ==================================================
+       Second modal — Advanced buffers
+       ================================================== */
+
     content = (
       <div
         className={styles.bufferOverlay}
         onMouseDown={(event) => {
-          if (event.target === event.currentTarget) dismiss();
+          if (event.target === event.currentTarget) {
+            dismiss();
+          }
         }}
       >
         <div
           ref={modalRef}
           data-buffer-ui="dialog"
+          data-view={view}
           role="dialog"
           aria-modal="true"
           aria-labelledby={`${id}-title`}
           aria-describedby={`${id}-description`}
         >
+          {/* Modal header */}
+
           <header data-buffer-ui="header">
-            <h2 id={`${id}-title`} ref={titleRef} tabIndex={-1}>
+            <h2
+              id={`${id}-title`}
+              ref={titleRef}
+              tabIndex={-1}
+            >
               Manage buffers for &apos;{eventTitle}&apos;
             </h2>
+
             <button
               type="button"
               data-buffer-ui="close"
@@ -407,37 +724,103 @@ export default function AddBufferModal({
               ×
             </button>
           </header>
-          <p id={`${id}-description`} data-buffer-ui="description">
-            Set a before or after buffer for your event. Your buffer will
-            automatically move when your event is moved.
+
+          {/* Description */}
+
+          <p
+            id={`${id}-description`}
+            data-buffer-ui="description"
+          >
+            Set a before or after buffer for your event. Your
+            buffer will automatically move when your event is
+            moved.
           </p>
 
+          {/* Advanced buffer sections */}
+
           <div data-buffer-ui="sections">
+            {/* ==========================================
+                COLOUR PICKER
+                ========================================== */}
+
+            {view === "manage" && (
+              <label className={styles.colorField}>
+                <span>Color</span>
+
+                <span className={styles.colorControl}>
+                  {/* Selected colour indicator */}
+
+                  <span
+                    aria-hidden="true"
+                    className={styles.colorSwatch}
+                    style={{
+                      backgroundColor: draftColor,
+                    }}
+                  />
+
+                  {/* Native colour picker */}
+
+                  <input
+                    type="color"
+                    value={draftColor}
+                    onChange={(event) =>
+                      setDraftColor(event.currentTarget.value)
+                    }
+                  />
+                </span>
+              </label>
+            )}
+
+            {/* ==========================================
+                BUFFER BEFORE AND BUFFER AFTER
+                ========================================== */}
+
             {sides.map((side) => {
-              const buffer = view === "editor" ? draft[side] : saved[side];
-              const expanded = view === "editor" && buffer !== null;
+              const buffer =
+                view === "editor"
+                  ? draft[side]
+                  : saved[side];
+
+              const expanded =
+                view === "editor" && buffer !== null;
+
               return (
-                <section key={side} aria-label={`Buffer ${side}`}>
+                <section
+                  key={side}
+                  aria-label={`Buffer ${side}`}
+                >
+                  {/* Section heading */}
+
                   <div data-buffer-ui="section-header">
                     <h3>Buffer {side}</h3>
+
                     {expanded && (
                       <button
                         type="button"
                         data-buffer-ui="quiet"
                         aria-label={`Remove buffer ${side}`}
-                        onClick={() => updateBuffer(side, null)}
+                        onClick={() =>
+                          updateBuffer(side, null)
+                        }
                       >
                         Remove
                       </button>
                     )}
                   </div>
+
+                  {/* Expanded buffer editor */}
+
                   {expanded ? (
                     <BufferFields
                       side={side}
                       buffer={buffer}
-                      onChange={(next) => updateBuffer(side, next)}
+                      onChange={(next) =>
+                        updateBuffer(side, next)
+                      }
                     />
                   ) : (
+                    /* Add buffer button */
+
                     <button
                       type="button"
                       data-buffer-ui="add"
@@ -448,12 +831,20 @@ export default function AddBufferModal({
                           : `Add buffer ${side}`
                       }
                       onClick={() => {
-                        if (view === "editor") updateBuffer(side, newBuffer());
-                        else openEditor(side);
+                        if (view === "editor") {
+                          updateBuffer(side, newBuffer());
+                        } else {
+                          openEditor(side);
+                        }
                       }}
                     >
-                      <span aria-hidden="true">{buffer ? "✎" : "+"}</span>
-                      {buffer ? buffer.duration : `Add buffer ${side}`}
+                      <span aria-hidden="true">
+                        {buffer ? "✎" : "+"}
+                      </span>
+
+                      {buffer
+                        ? buffer.duration
+                        : `Add buffer ${side}`}
                     </button>
                   )}
                 </section>
@@ -461,10 +852,19 @@ export default function AddBufferModal({
             })}
           </div>
 
+          {/* ==========================================
+              FOOTER
+              ========================================== */}
+
           <footer data-buffer-ui="footer">
-            <button type="button" data-buffer-ui="action" onClick={dismiss}>
+            <button
+              type="button"
+              data-buffer-ui="action"
+              onClick={dismiss}
+            >
               Cancel
             </button>
+
             <button
               type="button"
               data-buffer-ui="action"

@@ -12,7 +12,7 @@ import {
   MdOutlineChevronLeft,
   MdOutlineChevronRight,
 } from "react-icons/md";
-import styles from "./EventRepeatModalDateTimeWidgetModal.module.css";
+import styles from "./EventRepeatModalDateTimeWIdgetModal.module.css";
 
 type DateTimeModalPosition = {
   top: number;

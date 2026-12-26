@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
+
 import type { ReactNode, RefObject } from "react";
 import { createPortal } from "react-dom";
 import styles from "./AddBufferModal.module.css";
@@ -27,9 +34,13 @@ type Side = (typeof sides)[number];
    Types
    ================================================== */
 
-export type BufferOption = (typeof durations)[number]["label"];
+export type BufferOption =
+  (typeof durations)[number]["label"];
 
-export type AdvancedBuffers = Record<Side, BufferOption | null> & {
+export type AdvancedBuffers = Record<
+  Side,
+  BufferOption | null
+> & {
   color?: string;
 };
 
@@ -40,7 +51,10 @@ export type BufferDetails = {
   endLocation: string;
 };
 
-export type AdvancedBufferDetails = Record<Side, BufferDetails | null>;
+export type AdvancedBufferDetails = Record<
+  Side,
+  BufferDetails | null
+>;
 
 type Props = {
   isOpen: boolean;
@@ -101,8 +115,9 @@ function BufferFields({
   const id = useId();
 
   const minutes =
-    durations.find(({ label }) => label === buffer.duration)?.minutes ??
-    30;
+    durations.find(
+      ({ label }) => label === buffer.duration,
+    )?.minutes ?? 30;
 
   const hours = Math.floor(minutes / 60);
 
@@ -112,7 +127,8 @@ function BufferFields({
 
   function changeHours(nextHours: number) {
     const options = durations.filter(
-      (option) => Math.floor(option.minutes / 60) === nextHours,
+      (option) =>
+        Math.floor(option.minutes / 60) === nextHours,
     );
 
     const next =
@@ -212,7 +228,8 @@ function BufferFields({
                 value={buffer.duration}
                 onChange={(event) => {
                   const option = minuteOptions.find(
-                    ({ label }) => label === event.target.value,
+                    ({ label }) =>
+                      label === event.target.value,
                   );
 
                   if (option) {
@@ -223,14 +240,16 @@ function BufferFields({
                   }
                 }}
               >
-                {minuteOptions.map(({ label, minutes }) => (
-                  <option
-                    key={label}
-                    value={label}
-                  >
-                    {minutes % 60}
-                  </option>
-                ))}
+                {minuteOptions.map(
+                  ({ label, minutes }) => (
+                    <option
+                      key={label}
+                      value={label}
+                    >
+                      {minutes % 60}
+                    </option>
+                  ),
+                )}
               </select>
             </span>
 
@@ -364,8 +383,8 @@ export default function AddBufferModal({
      Saved buffer state
      ================================================== */
 
-  const [saved, setSaved] = useState<AdvancedBufferDetails>(
-    () => {
+  const [saved, setSaved] =
+    useState<AdvancedBufferDetails>(() => {
       if (initialAdvancedDetails) {
         return initialAdvancedDetails;
       }
@@ -377,8 +396,7 @@ export default function AddBufferModal({
         before: before ? newBuffer(before) : null,
         after: after ? newBuffer(after) : null,
       };
-    },
-  );
+    });
 
   const [draft, setDraft] = useState(saved);
 
@@ -386,19 +404,37 @@ export default function AddBufferModal({
      Colour picker state
      ================================================== */
 
-  const [savedColor, setSavedColor] = useState("#039be5");
+  const [savedColor, setSavedColor] =
+    useState("#039be5");
 
-  const [draftColor, setDraftColor] = useState(savedColor);
+  const [draftColor, setDraftColor] =
+    useState(savedColor);
+
+  // Restore the previous colour when cancelling an edit.
+
+  const colorOnEditorOpen = useRef(savedColor);
 
   /* ==================================================
      Modal navigation state
      ================================================== */
 
-  const [returnSide, setReturnSide] = useState<Side | null>(
-    null,
-  );
+  const [returnSide, setReturnSide] =
+    useState<Side | null>(null);
 
   const dialogOpen = isOpen && view !== "menu";
+
+  /* ==================================================
+     Close or cancel
+     ================================================== */
+
+  const dismiss = useCallback(() => {
+    if (view === "editor") {
+      setDraftColor(colorOnEditorOpen.current);
+      setView("manage");
+    } else {
+      onClose();
+    }
+  }, [onClose, view]);
 
   /* ==================================================
      Reset modal when closed
@@ -431,12 +467,14 @@ export default function AddBufferModal({
   useEffect(() => {
     if (!dialogOpen) return;
 
-    const previousOverflow = document.body.style.overflow;
+    const previousOverflow =
+      document.body.style.overflow;
 
     document.body.style.overflow = "hidden";
 
     return () => {
-      document.body.style.overflow = previousOverflow;
+      document.body.style.overflow =
+        previousOverflow;
     };
   }, [dialogOpen]);
 
@@ -472,11 +510,7 @@ export default function AddBufferModal({
       if (event.key === "Escape") {
         event.preventDefault();
 
-        if (view === "editor") {
-          setView("manage");
-        } else {
-          onClose();
-        }
+        dismiss();
 
         return;
       }
@@ -491,9 +525,10 @@ export default function AddBufferModal({
 
       const dialog = modalRef.current;
 
-      const controls = dialog.querySelectorAll<HTMLElement>(
-        "button:enabled, input:enabled, select:enabled, a[href]",
-      );
+      const controls =
+        dialog.querySelectorAll<HTMLElement>(
+          "button:enabled, input:enabled, select:enabled, a[href]",
+        );
 
       const first = controls[0];
 
@@ -507,24 +542,34 @@ export default function AddBufferModal({
         (event.shiftKey ? last : first)?.focus();
       } else if (
         event.shiftKey &&
-        (active === first || active === titleRef.current)
+        (active === first ||
+          active === titleRef.current)
       ) {
         event.preventDefault();
 
         last?.focus();
-      } else if (!event.shiftKey && active === last) {
+      } else if (
+        !event.shiftKey &&
+        active === last
+      ) {
         event.preventDefault();
 
         first?.focus();
       }
     }
 
-    document.addEventListener("keydown", handleKey);
+    document.addEventListener(
+      "keydown",
+      handleKey,
+    );
 
     return () => {
-      document.removeEventListener("keydown", handleKey);
+      document.removeEventListener(
+        "keydown",
+        handleKey,
+      );
     };
-  }, [dialogOpen, isOpen, modalRef, onClose, view]);
+  }, [dialogOpen, dismiss, isOpen, modalRef]);
 
   /* ==================================================
      Update buffer
@@ -545,6 +590,8 @@ export default function AddBufferModal({
      ================================================== */
 
   function openEditor(side: Side) {
+    colorOnEditorOpen.current = draftColor;
+
     setReturnSide(side);
 
     setDraft({
@@ -556,23 +603,12 @@ export default function AddBufferModal({
   }
 
   /* ==================================================
-     Close or cancel
-     ================================================== */
-
-  function dismiss() {
-    if (view === "editor") {
-      setView("manage");
-    } else {
-      onClose();
-    }
-  }
-
-  /* ==================================================
      Save advanced buffers and colour
      ================================================== */
 
   function save() {
-    const details = view === "editor" ? draft : saved;
+    const details =
+      view === "editor" ? draft : saved;
 
     setSaved(details);
 
@@ -662,7 +698,8 @@ export default function AddBufferModal({
           aria-describedby={`${id}-advanced-hint`}
           onClick={() => {
             setDraftColor(
-              initialAdvancedBuffers?.color ?? savedColor,
+              initialAdvancedBuffers?.color ??
+                savedColor,
             );
 
             setView("manage");
@@ -690,7 +727,9 @@ export default function AddBufferModal({
       <div
         className={styles.bufferOverlay}
         onMouseDown={(event) => {
-          if (event.target === event.currentTarget) {
+          if (
+            event.target === event.currentTarget
+          ) {
             dismiss();
           }
         }}
@@ -731,45 +770,45 @@ export default function AddBufferModal({
             id={`${id}-description`}
             data-buffer-ui="description"
           >
-            Set a before or after buffer for your event. Your
-            buffer will automatically move when your event is
-            moved.
+            Set a before or after buffer for your event.
+            Your buffer will automatically move when your
+            event is moved.
           </p>
 
           {/* Advanced buffer sections */}
 
           <div data-buffer-ui="sections">
             {/* ==========================================
-                COLOUR PICKER
+                SHARED BUFFER COLOUR PICKER
                 ========================================== */}
 
-            {view === "manage" && (
-              <label className={styles.colorField}>
-                <span>Color</span>
+            <label className={styles.colorField}>
+              <span>Color</span>
 
-                <span className={styles.colorControl}>
-                  {/* Selected colour indicator */}
+              <span className={styles.colorControl}>
+                {/* Selected colour indicator */}
 
-                  <span
-                    aria-hidden="true"
-                    className={styles.colorSwatch}
-                    style={{
-                      backgroundColor: draftColor,
-                    }}
-                  />
+                <span
+                  aria-hidden="true"
+                  className={styles.colorSwatch}
+                  style={{
+                    backgroundColor: draftColor,
+                  }}
+                />
 
-                  {/* Native colour picker */}
+                {/* Native colour picker */}
 
-                  <input
-                    type="color"
-                    value={draftColor}
-                    onChange={(event) =>
-                      setDraftColor(event.currentTarget.value)
-                    }
-                  />
-                </span>
-              </label>
-            )}
+                <input
+                  type="color"
+                  value={draftColor}
+                  onChange={(event) =>
+                    setDraftColor(
+                      event.currentTarget.value,
+                    )
+                  }
+                />
+              </span>
+            </label>
 
             {/* ==========================================
                 BUFFER BEFORE AND BUFFER AFTER
@@ -782,7 +821,8 @@ export default function AddBufferModal({
                   : saved[side];
 
               const expanded =
-                view === "editor" && buffer !== null;
+                view === "editor" &&
+                buffer !== null;
 
               return (
                 <section
@@ -832,7 +872,10 @@ export default function AddBufferModal({
                       }
                       onClick={() => {
                         if (view === "editor") {
-                          updateBuffer(side, newBuffer());
+                          updateBuffer(
+                            side,
+                            newBuffer(),
+                          );
                         } else {
                           openEditor(side);
                         }

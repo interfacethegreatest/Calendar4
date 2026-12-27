@@ -660,3 +660,36 @@
   -webkit-text-fill-color:
     #000;
 }
+
+
+/* Selected time zone: three full-width metadata rows. */
+.rightSidebarWidgetZoneExpanded {
+  height: auto;
+  min-height: 163px;
+}
+
+.widgetScheduleGridZoneExpanded {
+  height: auto;
+  grid-template-rows: 28px 28px auto auto auto;
+  row-gap: 3px;
+}
+
+.widgetScheduleGridZoneExpanded .widgetFooterRepeat,
+.widgetScheduleGridZoneExpanded .widgetFooterZone,
+.widgetScheduleGridZoneExpanded .widgetFooterBuffer {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  align-self: center;
+  justify-self: stretch;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 19px;
+  padding: 0;
+  transform: none;
+}
+
+.widgetScheduleGridZoneExpanded .widgetFooterRepeat { grid-row: 3; }
+.widgetScheduleGridZoneExpanded .widgetFooterZone { grid-row: 4; }
+.widgetScheduleGridZoneExpanded .widgetFooterBuffer { grid-row: 5; }

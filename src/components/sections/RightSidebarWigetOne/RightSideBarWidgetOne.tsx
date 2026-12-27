@@ -20,6 +20,7 @@ import AddBufferModal, {
   AdvancedBuffers,
   type BufferOption,
 } from "@/components/modals/AddBufferModal/AddBufferModal";
+import TimeZoneModal, { type TimeZoneSettings } from "@/components/modals/TimeZoneModal/TimeZoneModal";
 import styles from "./RightSidebarWidgetOne.module.css";
 
 type DateButtonId =
@@ -447,6 +448,12 @@ const RightSidebarWidgetOne: React.FC<
 > = ({
   sidebarRef,
 }) => {
+  const [zoneOpen, setZoneOpen] = useState(false);
+  const zoneButtonRef = useRef<HTMLButtonElement>(null);
+  const [zones, setZones] = useState<TimeZoneSettings>({
+    separate: false, start: "Europe/London", end: "Europe/London",
+  });
+
   const [allDay, setAllDay] =
     useState(false);
 
@@ -569,6 +576,8 @@ const RightSidebarWidgetOne: React.FC<
    * All day is off. Custom gets a slightly taller variant so
    * long weekday/end-date summaries can wrap like the reference.
    */
+  const zoneLayoutExpanded = !allDay && (zones.separate || zones.start !== "Europe/London");
+
   const repeatLayoutExpanded =
     !allDay &&
     selectedRepeat !== "Does not repeat";
@@ -1186,6 +1195,7 @@ const updateBufferModalPosition =
   const openRepeatModal =
     useCallback(() => {
       closeScheduleModal();
+      setZoneOpen(false);
       closeBufferModal();
       updateRepeatModalPosition();
       setRepeatModalOpen(true);
@@ -1228,6 +1238,7 @@ const updateBufferModalPosition =
   const openBufferModal =
     useCallback(() => {
       closeScheduleModal();
+      setZoneOpen(false);
       closeRepeatModal();
       updateBufferModalPosition();
       setBufferModalOpen(true);
@@ -1265,7 +1276,8 @@ const updateBufferModalPosition =
       (
         target: ScheduleModalTarget
       ) => {
-        closeBufferModal();
+        setZoneOpen(false);
+      closeBufferModal();
 
         if (
           target === "startTime" ||
@@ -1633,7 +1645,8 @@ const updateBufferModalPosition =
 
         closeScheduleModal();
         closeRepeatModal();
-        closeBufferModal();
+        setZoneOpen(false);
+      closeBufferModal();
 
         if (
           timeButtonsRevealTimeoutRef.current
@@ -2181,6 +2194,22 @@ const updateBufferModalPosition =
     updateTimeModalPosition,
   ]);
 
+  const formatZoneLabel = (zone: string, date: Date | null) => {
+    const abbreviation = new Intl.DateTimeFormat("en-US", {
+      timeZone: zone,
+      timeZoneName: "short",
+    }).formatToParts(date ?? new Date()).find(
+      (part) => part.type === "timeZoneName"
+    )?.value ?? "GMT";
+    return `(${abbreviation}) ${zone}`;
+  };
+
+  const zoneDisplayText = zoneLayoutExpanded
+    ? zones.separate
+      ? `${formatZoneLabel(zones.start, startModalDateTime)} → ${formatZoneLabel(zones.end, endModalDateTime)}`
+      : formatZoneLabel(zones.start, startModalDateTime)
+    : "Time zone";
+
   return (
     <>
       <div
@@ -2194,6 +2223,10 @@ const updateBufferModalPosition =
         } ${
           customRepeatLayoutExpanded
             ? styles.rightSidebarWidgetCustomRepeatExpanded
+            : ""
+        } ${
+          zoneLayoutExpanded
+            ? styles.rightSidebarWidgetZoneExpanded
             : ""
         } ${
           scheduleModalOpen
@@ -2218,6 +2251,8 @@ const updateBufferModalPosition =
             customRepeatLayoutExpanded
               ? styles.widgetScheduleGridCustomRepeatExpanded
               : ""
+          } ${
+            zoneLayoutExpanded ? styles.widgetScheduleGridZoneExpanded : ""
           }`}
         >
           <input
@@ -2535,11 +2570,20 @@ const updateBufferModalPosition =
                 ? styles.widgetHiddenWhenAllDay
                 : ""
             }`}
+            ref={zoneButtonRef}
+            aria-haspopup="dialog"
+            aria-expanded={zoneOpen}
+            onClick={() => {
+              closeScheduleModal();
+              closeRepeatModal();
+              closeBufferModal();
+              setZoneOpen((open) => !open);
+            }}
           >
-            Time zone
+            {zoneDisplayText}
           </button>
 
-          {!repeatLayoutExpanded && (
+          {(!repeatLayoutExpanded || zoneLayoutExpanded) && (
             <button
               ref={bufferButtonRef}
               type="button"
@@ -2559,7 +2603,9 @@ const updateBufferModalPosition =
               }`}
               onClick={handleBufferButtonClick}
             >
-              {selectedBuffer ?? "Add a buffer"}
+              {zoneLayoutExpanded && selectedBuffer
+                ? `${selectedBuffer.replace(" minutes", " min").replace(" hours", " hr").replace(" hour", " hr")} buffer`
+                : selectedBuffer ?? "Add a buffer"}
             </button>
           )}
         </div>
@@ -2666,6 +2712,17 @@ const updateBufferModalPosition =
         onClose={closeRepeatModal}
         onSelect={handleRepeatSelect}
         onCustomSave={handleCustomRepeatSave}
+      />
+
+      <TimeZoneModal
+        isOpen={zoneOpen && !allDay}
+        anchorRef={zoneButtonRef}
+        sidebarRef={sidebarRef}
+        value={zones}
+        startDate={startModalDateTime}
+        endDate={endModalDateTime}
+        onClose={() => setZoneOpen(false)}
+        onSave={(next) => { setZones(next); setZoneOpen(false); }}
       />
 
       <AddBufferModal

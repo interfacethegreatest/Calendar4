@@ -8,8 +8,11 @@ type CalendarBlock = {
   duration: number;
 };
 
+export type CalendarBlockTitle = Pick<CalendarBlock, "id" | "title">;
+
 type BodyMainProps = {
   selectedDate: Date | null;
+  activeBlockTitle?: CalendarBlockTitle | null;
   clearCalendarBlocksSignal?: number;
   onCalendarBlockCreated?: (block: CalendarBlock) => void;
 };
@@ -71,6 +74,7 @@ const SNAP_AMOUNT = 0.25;
 
 const BodyMain: React.FC<BodyMainProps> = ({
   selectedDate,
+  activeBlockTitle,
   clearCalendarBlocksSignal = 0,
   onCalendarBlockCreated,
 }) => {
@@ -111,6 +115,19 @@ const BodyMain: React.FC<BodyMainProps> = ({
     setCreateDragState(null);
     setResizeDragState(null);
   }, [clearCalendarBlocksSignal]);
+
+  useEffect(() => {
+    if (!activeBlockTitle) return;
+
+    const { id, title } = activeBlockTitle;
+    const target = calendarBlocksRef.current.find((block) => block.id === id);
+    if (!target || target.title === title) return;
+
+    // Keep the latest drag/resize coordinates when a delayed title arrives.
+    updateCalendarBlocks((blocks) =>
+      blocks.map((block) => (block.id === id ? { ...block, title } : block))
+    );
+  }, [activeBlockTitle, updateCalendarBlocks]);
 
   const safeDate = selectedDate ?? new Date();
 
@@ -214,7 +231,7 @@ const BodyMain: React.FC<BodyMainProps> = ({
 
     const newBlock: CalendarBlock = {
       id: createId(),
-      title: "(No title)",
+      title: "",
       startSlot: anchorSlot,
       duration: MIN_DURATION,
     };
@@ -444,7 +461,9 @@ const BodyMain: React.FC<BodyMainProps> = ({
             return (
               <div
                 key={block.id}
-                className={styles.calendarBlock}
+                className={`${styles.calendarBlock} ${
+                  block.duration === MIN_DURATION ? styles.compactBlock : ""
+                }`}
                 style={{
                   top: `${top}px`,
                   height: `${height}px`,
@@ -457,7 +476,9 @@ const BodyMain: React.FC<BodyMainProps> = ({
                   }
                 />
 
-                <div className={styles.calendarBlockTitle}>{block.title}</div>
+                <div className={styles.calendarBlockTitle} title={block.title}>
+                  {block.title || "(No title)"}
+                </div>
 
                 <div className={styles.calendarBlockInfo}>
                   {getBlockTimeRange(block)}

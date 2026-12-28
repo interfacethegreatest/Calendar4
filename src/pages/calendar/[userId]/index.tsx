@@ -10,7 +10,9 @@ import type { ViewMode } from "@/components/dropdown/LyDropdown/LyDropdown";
 import connectDB from "@/utils/connectDB";
 import User from "@/models/User";
 import { isValidObjectId } from "mongoose";
-import BodyMain from "@/components/sections/BodyMain/BodyMain";
+import BodyMain, {
+  type CalendarBlockTitle,
+} from "@/components/sections/BodyMain/BodyMain";
 
 function addDays(date: Date, amount: number) {
   const next = new Date(date);
@@ -52,7 +54,9 @@ export default function ComponentName({
   const [viewMode, setViewMode] = useState<ViewMode>("month");
   const [cmdJOpen, setCmdJOpen] = useState(false);
 
-  const [rightSidebarOpen, setRightSidebarOpen] = useState(false);
+  const [activeBlockTitle, setActiveBlockTitle] =
+    useState<CalendarBlockTitle | null>(null);
+  const rightSidebarOpen = activeBlockTitle !== null;
   const [clearCalendarBlocksSignal, setClearCalendarBlocksSignal] = useState(0);
 
   const effectiveDate = selectedDate ?? new Date();
@@ -103,7 +107,7 @@ export default function ComponentName({
   };
 
   const closeRightSidebar = () => {
-    setRightSidebarOpen(false);
+    setActiveBlockTitle(null);
     setClearCalendarBlocksSignal((current) => current + 1);
   };
 
@@ -187,19 +191,29 @@ export default function ComponentName({
 
             <BodyMain
               selectedDate={effectiveDate}
+              activeBlockTitle={activeBlockTitle}
               clearCalendarBlocksSignal={clearCalendarBlocksSignal}
-              onCalendarBlockCreated={(block) => {
-                console.log("Created calendar block:", block);
-                setRightSidebarOpen(true);
-              }}
+              onCalendarBlockCreated={({ id, title }) =>
+                setActiveBlockTitle({ id, title })
+              }
             />
           </div>
         </div>
       </div>
 
-      {rightSidebarOpen && (
+      {activeBlockTitle && (
         <div className={style.rightSidebarLayer}>
-          <RightSidebar onClose={closeRightSidebar} />
+          <RightSidebar
+            key={activeBlockTitle.id}
+            onClose={closeRightSidebar}
+            onTitleChange={(title) =>
+              setActiveBlockTitle((current) =>
+                current?.id === activeBlockTitle.id
+                  ? { ...current, title }
+                  : current
+              )
+            }
+          />
         </div>
       )}
 

@@ -5,6 +5,7 @@ import RightSidebarWidgetOne from "../../sections/RightSidebarWigetOne/RightSide
 
 type RightSidebarProps = {
   onClose: () => void;
+  onTitleChange: (title: string) => void;
 };
 
 const rotatingPlaceholders = [
@@ -21,7 +22,10 @@ const PLACEHOLDER_DURATION_MS = 5200;
 const ADD_TEXT_FLASH_MS = 420;
 const ADD_TEXT_UPDATE_DELAY_MS = 220;
 
-const RightSidebar: React.FC<RightSidebarProps> = ({ onClose }) => {
+const RightSidebar: React.FC<RightSidebarProps> = ({
+  onClose,
+  onTitleChange,
+}) => {
   const [textBoxClicked, setTextBoxClicked] = useState(true);
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const [inputValue, setInputValue] = useState("");
@@ -32,13 +36,9 @@ const RightSidebar: React.FC<RightSidebarProps> = ({ onClose }) => {
 
   const rightSidebarRef = useRef<HTMLElement | null>(null);
 
-  const addTextFlashTimeoutRef = useRef<ReturnType<
-    typeof window.setTimeout
-  > | null>(null);
-
-  const addTextUpdateDelayRef = useRef<ReturnType<
-    typeof window.setTimeout
-  > | null>(null);
+  const addTextFlashTimeoutRef = useRef<number | undefined>(undefined);
+  const titleUpdateTimerRef = useRef<number | undefined>(undefined);
+  const flashFrameRef = useRef<number | null>(null);
 
   const currentPlaceholder = rotatingPlaceholders[placeholderIndex];
 
@@ -56,25 +56,21 @@ const RightSidebar: React.FC<RightSidebarProps> = ({ onClose }) => {
 
   useEffect(() => {
     return () => {
-      if (addTextFlashTimeoutRef.current) {
-        window.clearTimeout(addTextFlashTimeoutRef.current);
-      }
-
-      if (addTextUpdateDelayRef.current) {
-        window.clearTimeout(addTextUpdateDelayRef.current);
+      window.clearTimeout(addTextFlashTimeoutRef.current);
+      window.clearTimeout(titleUpdateTimerRef.current);
+      if (flashFrameRef.current !== null) {
+        window.cancelAnimationFrame(flashFrameRef.current);
       }
     };
   }, []);
 
   const flashAddTextBox = () => {
     setAddTextFlash(false);
+    window.clearTimeout(addTextFlashTimeoutRef.current);
 
-    window.requestAnimationFrame(() => {
+    flashFrameRef.current = window.requestAnimationFrame(() => {
+      flashFrameRef.current = null;
       setAddTextFlash(true);
-
-      if (addTextFlashTimeoutRef.current) {
-        window.clearTimeout(addTextFlashTimeoutRef.current);
-      }
 
       addTextFlashTimeoutRef.current = window.setTimeout(() => {
         setAddTextFlash(false);
@@ -82,20 +78,21 @@ const RightSidebar: React.FC<RightSidebarProps> = ({ onClose }) => {
     });
   };
 
-  const handleTopTextBoxChange = (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const nextValue = event.target.value;
-
-    setInputValue(nextValue);
-
-    if (addTextUpdateDelayRef.current) {
-      window.clearTimeout(addTextUpdateDelayRef.current);
+  const handleTitleInput = (value: string, source: "prompt" | "title") => {
+    if (source === "prompt") {
+      setInputValue(value);
+    } else {
+      setAddTextValue(value);
     }
 
-    addTextUpdateDelayRef.current = window.setTimeout(() => {
-      setAddTextValue(nextValue);
-      flashAddTextBox();
+    // Both inputs share one timer so a manual edit supersedes a pending prompt.
+    window.clearTimeout(titleUpdateTimerRef.current);
+    titleUpdateTimerRef.current = window.setTimeout(() => {
+      if (source === "prompt") {
+        setAddTextValue(value);
+        flashAddTextBox();
+      }
+      onTitleChange(value.trim());
     }, ADD_TEXT_UPDATE_DELAY_MS);
   };
 
@@ -120,10 +117,11 @@ const RightSidebar: React.FC<RightSidebarProps> = ({ onClose }) => {
       >
         <input
           type="text"
+          aria-label="Event prompt"
           className={styles.rightSidebarTextBox}
           value={inputValue}
           autoFocus
-          onChange={handleTopTextBoxChange}
+          onChange={(event) => handleTitleInput(event.target.value, "prompt")}
           onClick={() => setTextBoxClicked(true)}
           onFocus={() => setTextBoxClicked(true)}
         />
@@ -162,6 +160,7 @@ const RightSidebar: React.FC<RightSidebarProps> = ({ onClose }) => {
         >
           <input
             type="text"
+            aria-label="Event title"
             value={addTextValue}
             placeholder="Add title"
             className={`${styles.rightSidebarAddTextBox} ${
@@ -169,9 +168,7 @@ const RightSidebar: React.FC<RightSidebarProps> = ({ onClose }) => {
                 ? styles.rightSidebarAddTextBoxFlash
                 : ""
             }`}
-            onChange={(event) => {
-              setAddTextValue(event.target.value);
-            }}
+            onChange={(event) => handleTitleInput(event.target.value, "title")}
             onClick={() => setAddTextFocused(true)}
             onFocus={() => setAddTextFocused(true)}
             onBlur={() => setAddTextFocused(false)}
